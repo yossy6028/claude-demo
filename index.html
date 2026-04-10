@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI × 学習革命 デモアプリ</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #F8FAFE;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background: #fff;
+  border-bottom: 3px solid #D97757;
+  padding: 16px 24px;
+  text-align: center;
+}
+.header h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #333;
+}
+.header h1 span { color: #D97757; }
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-x: auto;
+}
+.tab-bar button {
+  flex: 1;
+  min-width: 80px;
+  padding: 12px 8px;
+  border: none;
+  background: none;
+  font-size: 0.9rem;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.tab-bar button.active {
+  color: #D97757;
+  border-bottom-color: #D97757;
+  font-weight: 600;
+}
+.tab-bar button:hover { color: #D97757; }
+
+/* Content */
+.tab-content { display: none; padding: 20px; max-width: 900px; margin: 0 auto; width: 100%; flex: 1; }
+.tab-content.active { display: block; }
+
+/* Prompt box */
+.prompt-box {
+  background: #F0F4FF;
+  border-left: 4px solid #4A6FA5;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 0 8px 8px 0;
+}
+.prompt-box .label {
+  font-size: 0.75rem;
+  color: #4A6FA5;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.prompt-box .text {
+  font-size: 0.95rem;
+  color: #333;
+  font-style: italic;
+}
+
+/* Cards */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.card h3 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: #333;
+}
+
+/* Footer */
+.footer {
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  padding: 12px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #999;
+}
+
+/* === Tab 1: Refraction === */
+.canvas-container { text-align: center; }
+.canvas-container canvas {
+  max-width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.slider-row label { font-weight: 600; }
+.slider-row input[type=range] { width: 200px; accent-color: #D97757; }
+.formula-display {
+  margin-top: 12px;
+  padding: 12px;
+  background: #F8FAFE;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 1rem;
+}
+.formula-display .val { color: #D97757; font-weight: 700; }
+
+/* === Tab 2: Schedule === */
+.countdown {
+  text-align: center;
+  padding: 16px;
+  background: linear-gradient(135deg, #D97757, #e89a7a);
+  color: #fff;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.countdown .days { font-size: 2.5rem; font-weight: 800; }
+.countdown .label-text { font-size: 0.9rem; }
+
+.subject-legend {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+.subject-legend span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mini-cal { font-size: 0.7rem; }
+.mini-cal .month-title {
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 4px;
+  font-size: 0.8rem;
+  color: #4A6FA5;
+}
+.mini-cal .days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  text-align: center;
+}
+.mini-cal .day-header { font-weight: 600; color: #999; font-size: 0.6rem; }
+.mini-cal .day-cell { padding: 2px 0; position: relative; }
+.mini-cal .day-cell .dot {
+  width: 4px; height: 4px; border-radius: 50%;
+  display: inline-block;
+  position: absolute;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.schedule-table th, .schedule-table td {
+  border: 1px solid #e0e0e0;
+  padding: 8px;
+  text-align: center;
+}
+.schedule-table th {
+  background: #4A6FA5;
+  color: #fff;
+  font-weight: 600;
+}
+.schedule-table td.math { background: #ebf5fb; color: #3498DB; font-weight: 600; }
+.schedule-table td.japanese { background: #fdedec; color: #E74C3C; font-weight: 600; }
+.schedule-table td.science { background: #eafaf1; color: #27AE60; font-weight: 600; }
+.schedule-table td.social { background: #fef9e7; color: #F39C12; font-weight: 600; }
+.schedule-table td.exam { background: #f4ecf7; color: #8E44AD; font-weight: 600; }
+
+.task-list { list-style: none; }
+.task-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.task-list li label { cursor: pointer; }
+.task-list li input[type=checkbox] { accent-color: #D97757; width: 18px; height: 18px; }
+.task-list li.checked label { text-decoration: line-through; color: #aaa; }
+
+/* === Tab 3: Analysis === */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .charts-row { grid-template-columns: 1fr; }
+}
+.chart-box { position: relative; max-height: 300px; }
+.chart-box canvas { max-width: 100%; }
+
+.ba-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 600px) {
+  .ba-cards { grid-template-columns: 1fr; }
+}
+.ba-card {
+  padding: 16px;
+  border-radius: 12px;
+}
+.ba-card.before {
+  background: #f0f0f0;
+  border: 1px solid #ddd;
+}
+.ba-card.after {
+  background: #fdf0eb;
+  border: 1px solid #D97757;
+}
+.ba-card h4 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+.ba-card.before h4 { color: #666; }
+.ba-card.after h4 { color: #D97757; }
+.ba-card ul { list-style: none; }
+.ba-card ul li {
+  padding: 4px 0;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ba-card ul li::before {
+  content: '';
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.ba-card.before ul li::before { background: #999; }
+.ba-card.after ul li::before { background: #D97757; }
+
+.suggestion-list {
+  list-style: none;
+  counter-reset: suggestion;
+}
+.suggestion-list li {
+  counter-increment: suggestion;
+  padding: 12px 0;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.suggestion-list li::before {
+  content: counter(suggestion);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: #D97757;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.8rem;
+  margin-right: 8px;
+}
+.suggestion-list li strong { color: #4A6FA5; }
+
+/* === Tab 4: Quiz === */
+.score-display {
+  display: none;
+  text-align: center;
+  padding: 16px;
+  background: #4A6FA5;
+  color: #fff;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.quiz-item {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.quiz-item .q-number {
+  display: inline-block;
+  background: #4A6FA5;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.quiz-item .q-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+.quiz-item .choices label {
+  display: block;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.9rem;
+}
+.quiz-item .choices label:hover { background: #f0f4ff; }
+.quiz-item .choices input[type=radio] { margin-right: 8px; accent-color: #D97757; }
+
+.quiz-item .explanation {
+  display: none;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.quiz-item.correct { border: 2px solid #27AE60; }
+.quiz-item.correct .explanation {
+  display: block;
+  background: #eafaf1;
+  color: #27AE60;
+}
+.quiz-item.incorrect { border: 2px solid #E74C3C; }
+.quiz-item.incorrect .explanation {
+  display: block;
+  background: #fdedec;
+  color: #c0392b;
+}
+.result-icon {
+  display: none;
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 4px;
+}
+.quiz-item.correct .result-icon {
+  display: block;
+  color: #27AE60;
+}
+.quiz-item.incorrect .result-icon {
+  display: block;
+  color: #E74C3C;
+}
+
+.quiz-buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 12px 32px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: #D97757; color: #fff; }
+.btn-secondary { background: #4A6FA5; color: #fff; display: none; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span>AI × 学習革命</span> デモアプリ</h1>
+</div>
+
+<div class="tab-bar">
+  <button class="active" onclick="switchTab(0)">教材</button>
+  <button onclick="switchTab(1)">計画</button>
+  <button onclick="switchTab(2)">分析</button>
+  <button onclick="switchTab(3)">問題</button>
+</div>
+
+<!-- ========== Tab 1: Refraction ========== -->
+<div class="tab-content active" id="tab0">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「理科の光の実験を、動くアニメーションで見せて」</div>
+  </div>
+  <div class="card">
+    <h3>光の屈折シミュレーター</h3>
+    <div class="canvas-container">
+      <canvas id="refractionCanvas" width="600" height="400"></canvas>
+    </div>
+    <div class="slider-row">
+      <label>入射角:</label>
+      <input type="range" id="angleSlider" min="10" max="80" value="45">
+      <span id="angleValue">45</span>度
+    </div>
+    <div class="formula-display">
+      <div>スネルの法則: n<sub>1</sub> sin&theta;<sub>1</sub> = n<sub>2</sub> sin&theta;<sub>2</sub></div>
+      <div style="margin-top:8px;">
+        空気 n<sub>1</sub>=<span class="val">1.00</span> &nbsp;/&nbsp;
+        水 n<sub>2</sub>=<span class="val">1.33</span> &nbsp;/&nbsp;
+        入射角 &theta;<sub>1</sub>=<span class="val" id="dispAngle1">45.0</span>度 &nbsp;/&nbsp;
+        屈折角 &theta;<sub>2</sub>=<span class="val" id="dispAngle2">32.1</span>度
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Tab 2: Schedule ========== -->
+<div class="tab-content" id="tab1">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「2月1日の入試に向けて、今日からの学習計画を立てて」</div>
+  </div>
+
+  <div class="countdown">
+    <div class="days" id="countdownDays">--</div>
+    <div class="label-text">入試まであと<span id="countdownText">--</span>日</div>
+  </div>
+
+  <div class="card">
+    <h3>月別カレンダー</h3>
+    <div class="subject-legend">
+      <span><span class="legend-dot" style="background:#E74C3C"></span>国語</span>
+      <span><span class="legend-dot" style="background:#3498DB"></span>算数</span>
+      <span><span class="legend-dot" style="background:#27AE60"></span>理科</span>
+      <span><span class="legend-dot" style="background:#F39C12"></span>社会</span>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </div>
+
+  <div class="card">
+    <h3>今週のスケジュール</h3>
+    <table class="schedule-table">
+      <thead>
+        <tr><th></th><th>16:00-17:00</th><th>17:00-18:00</th><th>19:00-20:00</th></tr>
+      </thead>
+      <tbody>
+        <tr><th>月</th><td class="math">算数</td><td class="japanese">国語</td><td>-</td></tr>
+        <tr><th>火</th><td class="science">理科</td><td class="math">算数</td><td>-</td></tr>
+        <tr><th>水</th><td class="japanese">国語</td><td class="social">社会</td><td>-</td></tr>
+        <tr><th>木</th><td class="math">算数</td><td class="science">理科</td><td>-</td></tr>
+        <tr><th>金</th><td class="social">社会</td><td class="japanese">国語</td><td>-</td></tr>
+        <tr><th>土</th><td class="math">算数</td><td class="science">理科</td><td class="japanese">国語</td></tr>
+        <tr><th>日</th><td class="exam">過去問</td><td class="exam">過去問</td><td>-</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>今日のタスク</h3>
+    <ul class="task-list" id="taskList">
+      <li><input type="checkbox" id="task1"><label for="task1">算数: 割合の文章題 10問</label></li>
+      <li><input type="checkbox" id="task2"><label for="task2">国語: 漢字テスト20問 + 読解1題</label></li>
+      <li><input type="checkbox" id="task3"><label for="task3">理科: 光と音の単元 復習プリント</label></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ========== Tab 3: Analysis ========== -->
+<div class="tab-content" id="tab2">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「このテスト結果を分析して、弱点と復習プランを教えて」</div>
+  </div>
+
+  <div class="card">
+    <h3>算数テスト 単元別分析</h3>
+    <div class="charts-row">
+      <div class="chart-box"><canvas id="radarChart"></canvas></div>
+      <div class="chart-box"><canvas id="barChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="ba-cards">
+    <div class="ba-card before">
+      <h4>Before</h4>
+      <ul>
+        <li>間違えた問題を見直すだけ</li>
+        <li>何が弱点かわからない</li>
+        <li>同じミスを繰り返す</li>
+      </ul>
+    </div>
+    <div class="ba-card after">
+      <h4>After（Claudeで分析）</h4>
+      <ul>
+        <li>弱点パターンを可視化</li>
+        <li>重点学習すべき分野が明確</li>
+        <li>類題で確実に定着</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>改善提案</h3>
+    <ol class="suggestion-list">
+      <li><strong>割合:</strong> 基礎から段階的に。まず「もとにする量」の概念を固める</li>
+      <li><strong>文章題:</strong> 問題文の線引き → 図解 → 立式の3ステップを習慣化</li>
+      <li><strong>速さ:</strong> 「み・は・じ」の公式だけでなく、単位変換の練習を追加</li>
+    </ol>
+  </div>
+</div>
+
+<!-- ========== Tab 4: Quiz ========== -->
+<div class="tab-content" id="tab3">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「割合が苦手な小6向けに、練習問題を5問作って。解説付きで」</div>
+  </div>
+
+  <div class="score-display" id="scoreDisplay"></div>
+
+  <div class="quiz-item" id="q1">
+    <div class="result-icon"></div>
+    <div class="q-number">問1</div>
+    <div class="q-text">ある学校の生徒数は500人で、そのうち40%が女子です。女子は何人ですか？</div>
+    <div class="choices">
+      <label><input type="radio" name="q1" value="a">180人</label>
+      <label><input type="radio" name="q1" value="b">200人</label>
+      <label><input type="radio" name="q1" value="c">250人</label>
+      <label><input type="radio" name="q1" value="d">220人</label>
+    </div>
+    <div class="explanation">500 x 0.4 = 200（百分率を小数に直して掛ける）</div>
+  </div>
+
+  <div class="quiz-item" id="q2">
+    <div class="result-icon"></div>
+    <div class="q-number">問2</div>
+    <div class="q-text">定価2000円の商品が30%引きで売られています。売り値はいくらですか？</div>
+    <div class="choices">
+      <label><input type="radio" name="q2" value="a">600円</label>
+      <label><input type="radio" name="q2" value="b">1400円</label>
+      <label><input type="radio" name="q2" value="c">1300円</label>
+      <label><input type="radio" name="q2" value="d">1600円</label>
+    </div>
+    <div class="explanation">2000 x (1 - 0.3) = 2000 x 0.7 = 1400</div>
+  </div>
+
+  <div class="quiz-item" id="q3">
+    <div class="result-icon"></div>
+    <div class="q-number">問3</div>
+    <div class="q-text">テストで80点を取りました。これは満点の64%にあたります。満点は何点ですか？</div>
+    <div class="choices">
+      <label><input type="radio" name="q3" value="a">100点</label>
+      <label><input type="radio" name="q3" value="b">120点</label>
+      <label><input type="radio" name="q3" value="c">125点</label>
+      <label><input type="radio" name="q3" value="d">150点</label>
+    </div>
+    <div class="explanation">80 / 0.64 = 125（もとにする量 = 比べる量 / 割合）</div>
+  </div>
+
+  <div class="quiz-item" id="q4">
+    <div class="result-icon"></div>
+    <div class="q-number">問4</div>
+    <div class="q-text">花子さんのクラスは35人で、そのうち犬を飼っている人は7人です。犬を飼っている人の割合は何%ですか？</div>
+    <div class="choices">
+      <label><input type="radio" name="q4" value="a">15%</label>
+      <label><input type="radio" name="q4" value="b">25%</label>
+      <label><input type="radio" name="q4" value="c">20%</label>
+      <label><input type="radio" name="q4" value="d">35%</label>
+    </div>
+    <div class="explanation">7 / 35 = 0.2 → 20%</div>
+  </div>
+
+  <div class="quiz-item" id="q5">
+    <div class="result-icon"></div>
+    <div class="q-number">問5</div>
+    <div class="q-text">ある店で昨日は120個のパンが売れました。今日は昨日より25%多く売れました。今日は何個売れましたか？</div>
+    <div class="choices">
+      <label><input type="radio" name="q5" value="a">145個</label>
+      <label><input type="radio" name="q5" value="b">130個</label>
+      <label><input type="radio" name="q5" value="c">150個</label>
+      <label><input type="radio" name="q5" value="d">140個</label>
+    </div>
+    <div class="explanation">120 x (1 + 0.25) = 120 x 1.25 = 150</div>
+  </div>
+
+  <div class="quiz-buttons">
+    <button class="btn btn-primary" id="checkBtn" onclick="checkAnswers()">答え合わせ</button>
+    <button class="btn btn-secondary" id="resetBtn" onclick="resetQuiz()">もう一度</button>
+  </div>
+</div>
+
+<div class="footer">Claudeが生成したデモアプリです</div>
+
+<script>
+// ==================== Tab Switching ====================
+function switchTab(idx) {
+  document.querySelectorAll('.tab-bar button').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('active', i===idx));
+  if (idx === 2) initCharts();
+}
+
+// ==================== Tab 1: Refraction ====================
+const canvas = document.getElementById('refractionCanvas');
+const ctx = canvas.getContext('2d');
+const slider = document.getElementById('angleSlider');
+const n1 = 1.00, n2 = 1.33;
+
+function drawRefraction() {
+  const W = canvas.width, H = canvas.height;
+  const midY = H / 2;
+  const angle1 = parseFloat(slider.value);
+  const angle1Rad = angle1 * Math.PI / 180;
+  const sinAngle2 = (n1 * Math.sin(angle1Rad)) / n2;
+  const angle2Rad = Math.asin(Math.min(sinAngle2, 1));
+  const angle2 = angle2Rad * 180 / Math.PI;
+
+  // Background
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#e8f0fe';
+  ctx.fillRect(0, 0, W, midY);
+  ctx.fillStyle = '#b3d4fc';
+  ctx.fillRect(0, midY, W, midY);
+
+  // Labels
+  ctx.fillStyle = '#4A6FA5';
+  ctx.font = '14px system-ui';
+  ctx.fillText('空気 (n=1.00)', 10, 25);
+  ctx.fillStyle = '#2a6dbf';
+  ctx.fillText('水 (n=1.33)', 10, midY + 25);
+
+  // Surface line
+  ctx.strokeStyle = '#999';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([5,5]);
+  ctx.beginPath();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(W, midY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Normal line (dashed)
+  ctx.strokeStyle = '#aaa';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4,4]);
+  ctx.beginPath();
+  ctx.moveTo(W/2, 20);
+  ctx.lineTo(W/2, H - 20);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#999';
+  ctx.font = '12px system-ui';
+  ctx.fillText('法線', W/2 + 4, 35);
+
+  const hitX = W / 2;
+  const hitY = midY;
+
+  // Incident ray
+  const rayLen = 180;
+  const startX = hitX - rayLen * Math.sin(angle1Rad);
+  const startY = hitY - rayLen * Math.cos(angle1Rad);
+
+  ctx.strokeStyle = '#F5C518';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(startX, startY);
+  ctx.lineTo(hitX, hitY);
+  ctx.stroke();
+
+  // Arrow on incident ray
+  drawArrow(ctx, startX, startY, hitX, hitY, '#F5C518');
+
+  // Refracted ray
+  const endX = hitX + rayLen * Math.sin(angle2Rad);
+  const endY = hitY + rayLen * Math.cos(angle2Rad);
+
+  ctx.strokeStyle = '#FF8C00';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(hitX, hitY);
+  ctx.lineTo(endX, endY);
+  ctx.stroke();
+
+  drawArrow(ctx, hitX, hitY, endX, endY, '#FF8C00');
+
+  // Angle arcs
+  drawArc(ctx, hitX, hitY, 40, -Math.PI/2, -Math.PI/2 + angle1Rad, '#F5C518', false);
+  drawArc(ctx, hitX, hitY, 40, Math.PI/2 - angle2Rad, Math.PI/2, '#FF8C00', false);
+
+  // Angle labels
+  ctx.fillStyle = '#F5C518';
+  ctx.font = 'bold 13px system-ui';
+  ctx.fillText('θ1', hitX + 45, hitY - 15);
+  ctx.fillStyle = '#FF8C00';
+  ctx.fillText('θ2', hitX + 45, hitY + 25);
+
+  // Update displays
+  document.getElementById('angleValue').textContent = angle1;
+  document.getElementById('dispAngle1').textContent = angle1.toFixed(1);
+  document.getElementById('dispAngle2').textContent = angle2.toFixed(1);
+}
+
+function drawArrow(ctx, x1, y1, x2, y2, color) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len = Math.sqrt(dx*dx + dy*dy);
+  const ux = dx/len, uy = dy/len;
+  const mx = (x1+x2)/2, my = (y1+y2)/2;
+  const sz = 8;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(mx + ux*sz, my + uy*sz);
+  ctx.lineTo(mx - ux*sz - uy*sz*0.5, my - uy*sz + ux*sz*0.5);
+  ctx.lineTo(mx - ux*sz + uy*sz*0.5, my - uy*sz - ux*sz*0.5);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawArc(ctx, cx, cy, r, startA, endA, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r, startA, endA);
+  ctx.stroke();
+}
+
+slider.addEventListener('input', drawRefraction);
+drawRefraction();
+
+// ==================== Tab 2: Countdown & Calendar ====================
+function updateCountdown() {
+  const target = new Date(2027, 1, 1);
+  const now = new Date();
+  const diff = Math.ceil((target - now) / (1000*60*60*24));
+  document.getElementById('countdownDays').textContent = diff;
+  document.getElementById('countdownText').textContent = diff;
+}
+updateCountdown();
+
+function buildCalendars() {
+  const grid = document.getElementById('calendarGrid');
+  const now = new Date();
+  const startMonth = now.getMonth();
+  const startYear = now.getFullYear();
+  const subjects = ['#3498DB','#E74C3C','#27AE60','#F39C12'];
+  const dayNames = ['日','月','火','水','木','金','土'];
+
+  // Generate months from now to January 2027
+  const endDate = new Date(2027, 1, 1);
+  let d = new Date(startYear, startMonth, 1);
+
+  while (d < endDate) {
+    const y = d.getFullYear();
+    const m = d.getMonth();
+    const cal = document.createElement('div');
+    cal.className = 'mini-cal';
+
+    const title = document.createElement('div');
+    title.className = 'month-title';
+    title.textContent = `${y}年${m+1}月`;
+    cal.appendChild(title);
+
+    const dg = document.createElement('div');
+    dg.className = 'days-grid';
+
+    dayNames.forEach(dn => {
+      const dh = document.createElement('div');
+      dh.className = 'day-header';
+      dh.textContent = dn;
+      dg.appendChild(dh);
+    });
+
+    const firstDay = new Date(y, m, 1).getDay();
+    const daysInMonth = new Date(y, m+1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      dg.appendChild(document.createElement('div'));
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cell = document.createElement('div');
+      cell.className = 'day-cell';
+      cell.textContent = day;
+      const dotColor = subjects[(day + m) % 4];
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = dotColor;
+      cell.appendChild(dot);
+      dg.appendChild(cell);
+    }
+
+    cal.appendChild(dg);
+    grid.appendChild(cal);
+    d = new Date(y, m + 1, 1);
+  }
+}
+buildCalendars();
+
+// Task checkboxes
+document.getElementById('taskList').addEventListener('change', function(e) {
+  if (e.target.type === 'checkbox') {
+    e.target.parentElement.classList.toggle('checked', e.target.checked);
+  }
+});
+
+// ==================== Tab 3: Charts ====================
+let chartsInitialized = false;
+function initCharts() {
+  if (chartsInitialized) return;
+  chartsInitialized = true;
+
+  const labels = ['計算', '図形', '文章題', '割合', '速さ'];
+  const data = [85, 60, 45, 30, 55];
+  const colors = ['#3498DB', '#27AE60', '#E74C3C', '#D97757', '#F39C12'];
+
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '得点率',
+        data: data,
+        backgroundColor: 'rgba(217,119,87,0.2)',
+        borderColor: '#D97757',
+        borderWidth: 2,
+        pointBackgroundColor: '#D97757'
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        r: {
+          beginAtZero: true,
+          max: 100,
+          ticks: { stepSize: 20 }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  new Chart(document.getElementById('barChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: '正答率 (%)',
+        data: data,
+        backgroundColor: colors,
+        borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, max: 100 }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+}
+
+// ==================== Tab 4: Quiz ====================
+const answers = { q1: 'b', q2: 'b', q3: 'c', q4: 'c', q5: 'c' };
+
+function checkAnswers() {
+  let score = 0;
+  for (let i = 1; i <= 5; i++) {
+    const qId = 'q' + i;
+    const item = document.getElementById(qId);
+    const selected = document.querySelector(`input[name="${qId}"]:checked`);
+    const icon = item.querySelector('.result-icon');
+
+    item.classList.remove('correct', 'incorrect');
+
+    if (selected && selected.value === answers[qId]) {
+      item.classList.add('correct');
+      icon.textContent = 'OK - 正解!';
+      score++;
+    } else {
+      item.classList.add('incorrect');
+      icon.textContent = 'NG - 不正解';
+    }
+  }
+
+  const scoreEl = document.getElementById('scoreDisplay');
+  scoreEl.style.display = 'block';
+  scoreEl.textContent = `5問中 ${score}問正解!`;
+
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'inline-block';
+}
+
+function resetQuiz() {
+  for (let i = 1; i <= 5; i++) {
+    const qId = 'q' + i;
+    const item = document.getElementById(qId);
+    item.classList.remove('correct', 'incorrect');
+    item.querySelector('.result-icon').textContent = '';
+    document.querySelectorAll(`input[name="${qId}"]`).forEach(r => r.checked = false);
+  }
+  document.getElementById('scoreDisplay').style.display = 'none';
+  document.getElementById('checkBtn').style.display = 'inline-block';
+  document.getElementById('resetBtn').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
