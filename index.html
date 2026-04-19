@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI × 学習革命 デモアプリ</title>
+<title>AI x 学習革命 デモアプリ</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,12 +23,9 @@ body {
   padding: 16px 24px;
   text-align: center;
 }
-.header h1 {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #333;
-}
+.header h1 { font-size: 1.3rem; font-weight: 700; color: #333; }
 .header h1 span { color: #D97757; }
+.header .subtitle { font-size: 0.8rem; color: #888; margin-top: 4px; }
 
 /* Tabs */
 .tab-bar {
@@ -36,14 +33,17 @@ body {
   background: #fff;
   border-bottom: 1px solid #e0e0e0;
   overflow-x: auto;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 .tab-bar button {
   flex: 1;
-  min-width: 80px;
-  padding: 12px 8px;
+  min-width: 70px;
+  padding: 12px 6px;
   border: none;
   background: none;
-  font-size: 0.9rem;
+  font-size: 0.82rem;
   color: #666;
   cursor: pointer;
   border-bottom: 3px solid transparent;
@@ -58,276 +58,334 @@ body {
 .tab-bar button:hover { color: #D97757; }
 
 /* Content */
-.tab-content { display: none; padding: 20px; max-width: 900px; margin: 0 auto; width: 100%; flex: 1; }
+.tab-content { display: none; padding: 16px; max-width: 900px; margin: 0 auto; width: 100%; flex: 1; }
 .tab-content.active { display: block; }
 
 /* Prompt box */
 .prompt-box {
   background: #F0F4FF;
   border-left: 4px solid #4A6FA5;
-  padding: 12px 16px;
-  margin-bottom: 20px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
   border-radius: 0 8px 8px 0;
 }
-.prompt-box .label {
-  font-size: 0.75rem;
-  color: #4A6FA5;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.prompt-box .text {
-  font-size: 0.95rem;
-  color: #333;
-  font-style: italic;
-}
+.prompt-box .label { font-size: 0.72rem; color: #4A6FA5; font-weight: 600; margin-bottom: 2px; }
+.prompt-box .text { font-size: 0.9rem; color: #333; font-style: italic; }
 
 /* Cards */
 .card {
   background: #fff;
   border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 16px;
+  padding: 16px;
+  margin-bottom: 14px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
-.card h3 {
-  font-size: 1.1rem;
-  margin-bottom: 12px;
-  color: #333;
+.card h3 { font-size: 1rem; margin-bottom: 10px; color: #333; }
+
+/* Forms */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; color: #555; }
+.form-group input[type="date"],
+.form-group input[type="number"],
+.form-group input[type="text"],
+.form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
 }
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: #D97757;
+  box-shadow: 0 0 0 2px rgba(217,119,87,0.15);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.checkbox-group input[type="checkbox"] { accent-color: #D97757; width: 16px; height: 16px; }
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.range-row input[type="range"] { flex: 1; accent-color: #D97757; }
+.range-row .range-val { font-weight: 700; color: #D97757; min-width: 40px; text-align: center; }
+
+/* Buttons */
+.btn {
+  padding: 10px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: #D97757; color: #fff; }
+.btn-secondary { background: #4A6FA5; color: #fff; }
+.btn-outline { background: transparent; border: 2px solid #D97757; color: #D97757; }
+.btn-sm { padding: 6px 16px; font-size: 0.82rem; }
+.btn-danger { background: #E74C3C; color: #fff; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 
 /* Footer */
 .footer {
   background: #fff;
   border-top: 1px solid #e0e0e0;
-  padding: 12px;
+  padding: 10px;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   color: #999;
 }
 
 /* === Tab 1: Refraction === */
 .canvas-container { text-align: center; }
-.canvas-container canvas {
-  max-width: 100%;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-}
-.slider-row {
+.canvas-container canvas { max-width: 100%; border: 1px solid #ddd; border-radius: 8px; }
+.sim-controls {
   display: flex;
+  gap: 16px;
   align-items: center;
-  gap: 12px;
-  margin-top: 12px;
   flex-wrap: wrap;
+  margin-top: 10px;
   justify-content: center;
 }
-.slider-row label { font-weight: 600; }
-.slider-row input[type=range] { width: 200px; accent-color: #D97757; }
+.sim-controls label { font-weight: 600; font-size: 0.85rem; }
+.sim-controls select, .sim-controls input[type="range"] { accent-color: #D97757; }
 .formula-display {
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 10px;
+  padding: 10px;
   background: #F8FAFE;
   border-radius: 8px;
   text-align: center;
-  font-size: 1rem;
+  font-size: 0.9rem;
+  line-height: 1.8;
 }
 .formula-display .val { color: #D97757; font-weight: 700; }
 
-/* === Tab 2: Schedule === */
-.countdown {
+/* Demo switcher */
+.demo-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.demo-switcher button {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.demo-switcher button.active {
+  border-color: #D97757;
+  color: #D97757;
+  background: #fdf0eb;
+}
+.demo-panel { display: none; }
+.demo-panel.active { display: block; }
+
+/* Graph demo */
+.graph-canvas-wrap { position: relative; text-align: center; }
+.graph-canvas-wrap canvas { max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
+.graph-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 500px) { .graph-controls { grid-template-columns: 1fr; } }
+.graph-control-item label { font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.graph-control-item .range-row { margin-bottom: 0; }
+.graph-legend {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+.graph-legend span { display: flex; align-items: center; gap: 4px; }
+.graph-legend .dot { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.graph-info {
+  margin-top: 10px;
+  padding: 10px;
+  background: #F8FAFE;
+  border-radius: 8px;
+  font-size: 0.88rem;
   text-align: center;
-  padding: 16px;
+  line-height: 1.8;
+}
+.graph-info .val { color: #D97757; font-weight: 700; }
+.coord-display {
+  margin-top: 8px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  text-align: center;
+  color: #666;
+  min-height: 34px;
+}
+
+/* === Tab 2: Planner === */
+.countdown-banner {
+  text-align: center;
+  padding: 14px;
   background: linear-gradient(135deg, #D97757, #e89a7a);
   color: #fff;
   border-radius: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
-.countdown .days { font-size: 2.5rem; font-weight: 800; }
-.countdown .label-text { font-size: 0.9rem; }
+.countdown-banner .days { font-size: 2.2rem; font-weight: 800; }
+.countdown-banner .label-text { font-size: 0.85rem; }
 
-.subject-legend {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 12px;
-  font-size: 0.85rem;
-}
-.subject-legend span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-.mini-cal { font-size: 0.7rem; }
-.mini-cal .month-title {
-  font-weight: 700;
-  text-align: center;
-  margin-bottom: 4px;
-  font-size: 0.8rem;
-  color: #4A6FA5;
-}
-.mini-cal .days-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 1px;
-  text-align: center;
-}
-.mini-cal .day-header { font-weight: 600; color: #999; font-size: 0.6rem; }
-.mini-cal .day-cell { padding: 2px 0; position: relative; }
-.mini-cal .day-cell .dot {
-  width: 4px; height: 4px; border-radius: 50%;
-  display: inline-block;
-  position: absolute;
-  bottom: 0; left: 50%; transform: translateX(-50%);
-}
+.generated-schedule { display: none; }
+.generated-schedule.visible { display: block; }
 
 .schedule-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 }
 .schedule-table th, .schedule-table td {
   border: 1px solid #e0e0e0;
-  padding: 8px;
+  padding: 7px;
   text-align: center;
 }
-.schedule-table th {
-  background: #4A6FA5;
-  color: #fff;
-  font-weight: 600;
-}
-.schedule-table td.math { background: #ebf5fb; color: #3498DB; font-weight: 600; }
-.schedule-table td.japanese { background: #fdedec; color: #E74C3C; font-weight: 600; }
-.schedule-table td.science { background: #eafaf1; color: #27AE60; font-weight: 600; }
-.schedule-table td.social { background: #fef9e7; color: #F39C12; font-weight: 600; }
-.schedule-table td.exam { background: #f4ecf7; color: #8E44AD; font-weight: 600; }
+.schedule-table th { background: #4A6FA5; color: #fff; font-weight: 600; }
+.schedule-table .subj-math { background: #ebf5fb; color: #3498DB; font-weight: 600; }
+.schedule-table .subj-jpn { background: #fdedec; color: #E74C3C; font-weight: 600; }
+.schedule-table .subj-sci { background: #eafaf1; color: #27AE60; font-weight: 600; }
+.schedule-table .subj-soc { background: #fef9e7; color: #F39C12; font-weight: 600; }
+.schedule-table .subj-eng { background: #f4ecf7; color: #8E44AD; font-weight: 600; }
+.schedule-table .subj-past { background: #fce4ec; color: #C62828; font-weight: 600; }
 
 .task-list { list-style: none; }
 .task-list li {
-  padding: 8px 0;
+  padding: 7px 0;
   border-bottom: 1px solid #f0f0f0;
   display: flex;
   align-items: center;
   gap: 8px;
+  font-size: 0.9rem;
 }
-.task-list li label { cursor: pointer; }
-.task-list li input[type=checkbox] { accent-color: #D97757; width: 18px; height: 18px; }
+.task-list li label { cursor: pointer; flex: 1; }
+.task-list li input[type="checkbox"] { accent-color: #D97757; width: 18px; height: 18px; flex-shrink: 0; }
 .task-list li.checked label { text-decoration: line-through; color: #aaa; }
 
-/* === Tab 3: Analysis === */
+/* === Tab 3: Tracker === */
+.score-input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.score-input-item label { font-size: 0.8rem; display: block; margin-bottom: 2px; }
+.score-input-item input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 .charts-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 16px;
+  gap: 14px;
+  margin-bottom: 14px;
 }
-@media (max-width: 600px) {
-  .charts-row { grid-template-columns: 1fr; }
-}
-.chart-box { position: relative; max-height: 300px; }
+@media (max-width: 600px) { .charts-row { grid-template-columns: 1fr; } }
+.chart-box { position: relative; max-height: 280px; }
 .chart-box canvas { max-width: 100%; }
 
-.ba-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 16px;
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
 }
-@media (max-width: 600px) {
-  .ba-cards { grid-template-columns: 1fr; }
+.history-table th, .history-table td {
+  border: 1px solid #e0e0e0;
+  padding: 6px 8px;
+  text-align: center;
 }
-.ba-card {
-  padding: 16px;
-  border-radius: 12px;
-}
-.ba-card.before {
-  background: #f0f0f0;
-  border: 1px solid #ddd;
-}
-.ba-card.after {
-  background: #fdf0eb;
-  border: 1px solid #D97757;
-}
-.ba-card h4 {
-  font-size: 1rem;
-  margin-bottom: 8px;
-}
-.ba-card.before h4 { color: #666; }
-.ba-card.after h4 { color: #D97757; }
-.ba-card ul { list-style: none; }
-.ba-card ul li {
-  padding: 4px 0;
-  font-size: 0.9rem;
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.ba-card ul li::before {
-  content: '';
-  display: inline-block;
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  margin-top: 6px;
-  flex-shrink: 0;
-}
-.ba-card.before ul li::before { background: #999; }
-.ba-card.after ul li::before { background: #D97757; }
+.history-table th { background: #f5f5f5; font-weight: 600; }
+.history-table .trend-up { color: #27AE60; font-weight: 600; }
+.history-table .trend-down { color: #E74C3C; font-weight: 600; }
+.history-table .trend-flat { color: #888; }
+.delete-btn { cursor: pointer; color: #ccc; border: none; background: none; font-size: 1rem; }
+.delete-btn:hover { color: #E74C3C; }
 
-.suggestion-list {
-  list-style: none;
-  counter-reset: suggestion;
-}
-.suggestion-list li {
-  counter-increment: suggestion;
-  padding: 12px 0;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 0.9rem;
+.advice-list { list-style: none; }
+.advice-list li {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-size: 0.88rem;
   line-height: 1.6;
 }
-.suggestion-list li::before {
-  content: counter(suggestion);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px; height: 24px;
-  border-radius: 50%;
-  background: #D97757;
-  color: #fff;
-  font-weight: 700;
-  font-size: 0.8rem;
-  margin-right: 8px;
-}
-.suggestion-list li strong { color: #4A6FA5; }
+.advice-list li.priority-high { background: #fdf0eb; border-left: 4px solid #D97757; }
+.advice-list li.priority-mid { background: #FFF8E1; border-left: 4px solid #F39C12; }
+.advice-list li.priority-low { background: #eafaf1; border-left: 4px solid #27AE60; }
+.advice-list li .advice-subj { font-weight: 700; }
+.advice-list li .advice-score { font-size: 0.8rem; color: #888; }
 
 /* === Tab 4: Quiz === */
+.quiz-config {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+.quiz-config .form-group { margin-bottom: 0; flex: 1; min-width: 120px; }
+
 .score-display {
   display: none;
   text-align: center;
-  padding: 16px;
+  padding: 14px;
   background: #4A6FA5;
   color: #fff;
   border-radius: 12px;
-  margin-bottom: 16px;
-  font-size: 1.2rem;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
   font-weight: 700;
 }
 
 .quiz-item {
   background: #fff;
   border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
+  padding: 14px;
+  margin-bottom: 12px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 .quiz-item .q-number {
@@ -336,217 +394,690 @@ body {
   color: #fff;
   padding: 2px 10px;
   border-radius: 12px;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
-.quiz-item .q-text {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-bottom: 12px;
-}
+.quiz-item .q-text { font-size: 0.92rem; line-height: 1.6; margin-bottom: 10px; }
 .quiz-item .choices label {
   display: block;
-  padding: 8px 12px;
-  margin-bottom: 4px;
+  padding: 7px 10px;
+  margin-bottom: 3px;
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.2s;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 .quiz-item .choices label:hover { background: #f0f4ff; }
-.quiz-item .choices input[type=radio] { margin-right: 8px; accent-color: #D97757; }
-
+.quiz-item .choices input[type="radio"] { margin-right: 6px; accent-color: #D97757; }
 .quiz-item .explanation {
   display: none;
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 10px;
+  padding: 10px;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   line-height: 1.6;
 }
 .quiz-item.correct { border: 2px solid #27AE60; }
-.quiz-item.correct .explanation {
-  display: block;
-  background: #eafaf1;
-  color: #27AE60;
-}
+.quiz-item.correct .explanation { display: block; background: #eafaf1; color: #27AE60; }
 .quiz-item.incorrect { border: 2px solid #E74C3C; }
-.quiz-item.incorrect .explanation {
-  display: block;
-  background: #fdedec;
-  color: #c0392b;
+.quiz-item.incorrect .explanation { display: block; background: #fdedec; color: #c0392b; }
+.result-icon { display: none; font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+.quiz-item.correct .result-icon { display: block; color: #27AE60; }
+.quiz-item.incorrect .result-icon { display: block; color: #E74C3C; }
+
+.quiz-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* Utility */
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mb-12 { margin-bottom: 12px; }
+.hidden { display: none; }
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
 }
-.result-icon {
-  display: none;
-  font-weight: 700;
-  font-size: 1.2rem;
-  margin-bottom: 4px;
-}
-.quiz-item.correct .result-icon {
-  display: block;
-  color: #27AE60;
-}
-.quiz-item.incorrect .result-icon {
-  display: block;
-  color: #E74C3C;
+.tag-orange { background: #fdf0eb; color: #D97757; }
+.tag-blue { background: #ebf5fb; color: #4A6FA5; }
+.tag-green { background: #eafaf1; color: #27AE60; }
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #aaa;
+  font-size: 0.9rem;
 }
 
-.quiz-buttons {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  margin-top: 16px;
-  flex-wrap: wrap;
+/* === Moon phase simulator === */
+.moon-sim-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 600px) { .moon-sim-wrap { grid-template-columns: 1fr; } }
+.moon-sim-wrap canvas { width: 100%; max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #0b1220; }
+.moon-phase-label {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4A6FA5;
 }
-.btn {
-  padding: 12px 32px;
-  border: none;
+.moon-info-table { width: 100%; font-size: 0.85rem; }
+.moon-info-table td { padding: 4px 8px; border-bottom: 1px solid #eee; }
+.moon-info-table td:first-child { color: #888; width: 40%; }
+.moon-info-table td:last-child { font-weight: 600; color: #333; }
+
+/* === Cube cross-section === */
+.cube-sim-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 700px) { .cube-sim-wrap { grid-template-columns: 1fr; } }
+.cube-sim-wrap canvas { width: 100%; max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #fafbfd; }
+.cube-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.cube-preset-grid button {
+  padding: 8px 6px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
   border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
+  font-size: 0.78rem;
   cursor: pointer;
   font-family: inherit;
-  transition: opacity 0.2s;
+  color: #555;
 }
-.btn:hover { opacity: 0.85; }
-.btn-primary { background: #D97757; color: #fff; }
-.btn-secondary { background: #4A6FA5; color: #fff; display: none; }
+.cube-preset-grid button.active {
+  border-color: #D97757;
+  background: #fdf0eb;
+  color: #D97757;
+  font-weight: 700;
+}
+
+/* === Planner v2 === */
+.subject-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fafbfd;
+}
+.subject-card .subject-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.subject-card h4 { font-size: 0.92rem; margin: 0; }
+.subject-card .mini-form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.subject-card .mini-form-grid input {
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+.subject-card .unit-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.subject-card .unit-row input {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+.subject-card .unit-row .unit-pages {
+  max-width: 80px;
+}
+.subject-card .remove-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0 6px;
+}
+.subject-card .remove-btn:hover { color: #E74C3C; }
+.subject-card .add-unit-btn {
+  background: none;
+  border: 1px dashed #bbb;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+}
+.weekday-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.weekday-hours-grid .day-cell {
+  text-align: center;
+}
+.weekday-hours-grid .day-cell label { font-size: 0.75rem; display: block; margin-bottom: 2px; color: #666; }
+.weekday-hours-grid .day-cell input {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+  font-family: inherit;
+}
+.daily-tasks-grouped {
+  max-height: 600px;
+  overflow-y: auto;
+}
+.daily-group {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+.daily-group .date-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #4A6FA5;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.daily-group .date-head .hours-badge {
+  font-size: 0.75rem;
+  color: #888;
+  font-weight: 500;
+}
+.daily-group ul { list-style: none; }
+.daily-group ul li {
+  padding: 4px 0;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.daily-group ul li .subject-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.st-math { background: #ebf5fb; color: #3498DB; }
+.st-jpn { background: #fdedec; color: #E74C3C; }
+.st-sci { background: #eafaf1; color: #27AE60; }
+.st-soc { background: #fef9e7; color: #F39C12; }
+.st-eng { background: #f4ecf7; color: #8E44AD; }
+
+/* === Analysis v2 === */
+.test-selector-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.test-tab-btn {
+  padding: 6px 12px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: #555;
+}
+.test-tab-btn.active {
+  border-color: #D97757;
+  background: #fdf0eb;
+  color: #D97757;
+  font-weight: 700;
+}
+.unit-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+.unit-detail-table th, .unit-detail-table td {
+  border: 1px solid #e0e0e0;
+  padding: 5px 8px;
+  text-align: center;
+}
+.unit-detail-table th { background: #f5f5f5; }
+.unit-detail-table .diff-pos { color: #27AE60; font-weight: 700; }
+.unit-detail-table .diff-neg { color: #E74C3C; font-weight: 700; }
+.unit-row-group td {
+  background: #f8f9fc;
+  font-weight: 700;
+  text-align: left;
+  color: #4A6FA5;
+}
+.subject-score-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.subject-score-card {
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+}
+.subject-score-card .subj-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+.subject-score-card .score-big { font-size: 1.6rem; font-weight: 800; }
+.subject-score-card .hensachi { font-size: 0.78rem; color: #666; margin-top: 2px; }
+
+.test-template-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafbfd;
+}
+.test-template-item .template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.test-template-item h4 { font-size: 0.9rem; margin: 0; }
+.unit-definer {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.unit-definer input {
+  padding: 4px 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+.score-entry-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 0.82rem;
+}
+.score-entry-grid input {
+  padding: 4px 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+  font-family: inherit;
+}
 </style>
 </head>
 <body>
 
 <div class="header">
-  <h1><span>AI × 学習革命</span> デモアプリ</h1>
+  <h1><span>AI x 学習革命</span> デモアプリ</h1>
+  <div class="subtitle">Claudeが作った学習サポートツール -- 自由にお使いください</div>
 </div>
 
 <div class="tab-bar">
-  <button class="active" onclick="switchTab(0)">教材</button>
-  <button onclick="switchTab(1)">計画</button>
-  <button onclick="switchTab(2)">分析</button>
-  <button onclick="switchTab(3)">問題</button>
+  <button class="active" onclick="switchTab(0)">教材デモ</button>
+  <button onclick="switchTab(1)">学習プラン</button>
+  <button onclick="switchTab(2)">成績分析</button>
+  <button onclick="switchTab(3)">練習問題</button>
 </div>
 
-<!-- ========== Tab 1: Refraction ========== -->
+<!-- ========== Tab 1: Interactive Learning Demo ========== -->
 <div class="tab-content active" id="tab0">
+  <div class="demo-switcher">
+    <button class="active" onclick="switchDemo(0)">月の満ち欠け</button>
+    <button onclick="switchDemo(1)">比例・反比例</button>
+    <button onclick="switchDemo(2)">立体切断面</button>
+  </div>
+
+  <!-- Demo 0: Moon Phase -->
+  <div class="demo-panel active" id="demo0">
   <div class="prompt-box">
     <div class="label">Claudeにこう聞きました:</div>
-    <div class="text">「理科の光の実験を、動くアニメーションで見せて」</div>
+    <div class="text">「月の満ち欠けの仕組みを、太陽・地球・月の位置関係で見られるツールを作って」</div>
   </div>
   <div class="card">
-    <h3>光の屈折シミュレーター</h3>
-    <div class="canvas-container">
-      <canvas id="refractionCanvas" width="600" height="400"></canvas>
-    </div>
-    <div class="slider-row">
-      <label>入射角:</label>
-      <input type="range" id="angleSlider" min="10" max="80" value="45">
-      <span id="angleValue">45</span>度
-    </div>
-    <div class="formula-display">
-      <div>スネルの法則: n<sub>1</sub> sin&theta;<sub>1</sub> = n<sub>2</sub> sin&theta;<sub>2</sub></div>
-      <div style="margin-top:8px;">
-        空気 n<sub>1</sub>=<span class="val">1.00</span> &nbsp;/&nbsp;
-        水 n<sub>2</sub>=<span class="val">1.33</span> &nbsp;/&nbsp;
-        入射角 &theta;<sub>1</sub>=<span class="val" id="dispAngle1">45.0</span>度 &nbsp;/&nbsp;
-        屈折角 &theta;<sub>2</sub>=<span class="val" id="dispAngle2">32.1</span>度
+    <h3>月の満ち欠けシミュレーター</h3>
+    <div class="moon-sim-wrap">
+      <div>
+        <canvas id="moonOrbitCanvas" width="360" height="360"></canvas>
+        <div class="moon-phase-label">上から見た太陽-地球-月</div>
+      </div>
+      <div>
+        <canvas id="moonViewCanvas" width="360" height="360"></canvas>
+        <div class="moon-phase-label" id="moonPhaseName">新月</div>
       </div>
     </div>
+    <div class="sim-controls" style="margin-top:14px">
+      <label>月の位置(公転):</label>
+      <input type="range" id="moonAngle" min="0" max="360" value="0" step="1" oninput="drawMoon()">
+      <span id="moonAngleVal" style="font-weight:700;color:#D97757;min-width:46px">0度</span>
+      <button class="btn btn-sm btn-outline" onclick="toggleMoonAnim()" id="moonAnimBtn">自動再生</button>
+    </div>
+    <div class="formula-display">
+      <table class="moon-info-table">
+        <tr><td>月齢</td><td><span id="moonAge">0.0</span> 日</td></tr>
+        <tr><td>満ち欠けの位相</td><td id="moonPhaseDetail">新月（見えない）</td></tr>
+        <tr><td>見える時間帯</td><td id="moonVisibleTime">昼（ほぼ見えない）</td></tr>
+        <tr><td>南中(真南に来る)時刻</td><td id="moonMeridian">正午ごろ</td></tr>
+      </table>
+    </div>
   </div>
+  <div class="card">
+    <h3>このデモのポイント</h3>
+    <ul style="list-style:none;font-size:0.88rem;line-height:2">
+      <li>-- スライダーを動かすと、月の位置と地球から見た形が同時に変化します</li>
+      <li>-- 新月→三日月→上弦→満月→下弦→新月と約29.5日で一巡します</li>
+      <li>-- 満月は日没と同時に東から昇り、明け方に西に沈みます</li>
+      <li>-- 上弦の月は夕方の南の空に、下弦の月は明け方の南の空に見えます</li>
+    </ul>
+  </div>
+  </div><!-- /demo0 -->
+
+  <!-- Demo 1: Proportional/Inverse Graph -->
+  <div class="demo-panel" id="demo1">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「比例と反比例のグラフを自由に描けるツールを作って」</div>
+  </div>
+  <div class="card">
+    <h3>比例・反比例グラフ</h3>
+    <div class="graph-canvas-wrap">
+      <canvas id="graphCanvas" width="560" height="560"></canvas>
+    </div>
+    <div class="coord-display" id="coordDisplay">グラフ上にマウスを乗せると座標が表示されます</div>
+    <div class="graph-controls">
+      <div class="graph-control-item">
+        <label>比例 y = <span id="propALabel" style="color:#3498DB">2</span>x</label>
+        <div class="range-row">
+          <span style="font-size:0.8rem">-5</span>
+          <input type="range" id="propA" min="-50" max="50" value="20" step="1" oninput="updateGraph()" style="accent-color:#3498DB">
+          <span style="font-size:0.8rem">5</span>
+          <span class="range-val" style="color:#3498DB" id="propAVal">2.0</span>
+        </div>
+      </div>
+      <div class="graph-control-item">
+        <label>反比例 y = <span id="invALabel" style="color:#E74C3C">6</span>/x</label>
+        <div class="range-row">
+          <span style="font-size:0.8rem">-20</span>
+          <input type="range" id="invA" min="-200" max="200" value="60" step="1" oninput="updateGraph()" style="accent-color:#E74C3C">
+          <span style="font-size:0.8rem">20</span>
+          <span class="range-val" style="color:#E74C3C" id="invAVal">6.0</span>
+        </div>
+      </div>
+    </div>
+    <div class="graph-legend">
+      <span><span class="dot" style="background:#3498DB"></span> 比例 y=ax</span>
+      <span><span class="dot" style="background:#E74C3C"></span> 反比例 y=a/x</span>
+    </div>
+    <div class="graph-info">
+      <div>比例: aが<span class="val" id="propSign">正</span>なら右上がり、負なら右下がり / 原点を必ず通る</div>
+      <div>反比例: aが<span class="val" id="invSign">正</span>なら第1・3象限 / x=0では定義されない</div>
+      <div id="intersectionInfo" style="margin-top:4px"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>このデモのポイント</h3>
+    <ul style="list-style:none;font-size:0.88rem;line-height:2">
+      <li>-- スライダーでaの値を変えてグラフの変化を観察しましょう</li>
+      <li>-- 比例と反比例の交点の座標を確認してみましょう</li>
+      <li>-- aを0にすると比例のグラフはx軸と重なります</li>
+      <li>-- Claudeに「この2つの式の交点を求めて」と聞くこともできます</li>
+    </ul>
+  </div>
+  </div><!-- /demo1 -->
+
+  <!-- Demo 2: Cube Cross Section -->
+  <div class="demo-panel" id="demo2">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「立方体の切断面がどうなるか直感的にわかるツールを作って」</div>
+  </div>
+  <div class="card">
+    <h3>立方体の切断面シミュレーター</h3>
+    <div class="cube-sim-wrap">
+      <div>
+        <canvas id="cubeCanvas" width="360" height="360"></canvas>
+        <div class="moon-phase-label">立方体と切断面</div>
+      </div>
+      <div>
+        <canvas id="cutFaceCanvas" width="360" height="360"></canvas>
+        <div class="moon-phase-label" id="cutShapeName">切断面（形状）</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div style="font-size:0.85rem;color:#555;margin-bottom:4px;font-weight:600">切断の種類を選ぶ</div>
+      <div class="cube-preset-grid" id="cubePresetGrid">
+        <!-- filled by JS -->
+      </div>
+    </div>
+    <div class="sim-controls" style="margin-top:14px">
+      <label>視点回転:</label>
+      <input type="range" id="cubeRotY" min="-60" max="60" value="25" step="1" oninput="drawCube()">
+      <label>傾き:</label>
+      <input type="range" id="cubeRotX" min="-30" max="30" value="-15" step="1" oninput="drawCube()">
+    </div>
+    <div class="formula-display">
+      <div id="cubeExplain" style="font-size:0.88rem;line-height:1.7">対角の3点を結ぶと正三角形ができます。</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>このデモのポイント</h3>
+    <ul style="list-style:none;font-size:0.88rem;line-height:2">
+      <li>-- 切断面は「3点」「5点」「6点」の通り方で三角形・五角形・六角形に変わります</li>
+      <li>-- 中学受験の頻出パターン（正六角形・長方形・等脚台形）を押さえましょう</li>
+      <li>-- 右側の図は切断面をまっすぐ見た「本当の形」です</li>
+    </ul>
+  </div>
+  </div><!-- /demo2 -->
+
 </div>
 
-<!-- ========== Tab 2: Schedule ========== -->
+<!-- ========== Tab 2: Study Planner ========== -->
 <div class="tab-content" id="tab1">
   <div class="prompt-box">
     <div class="label">Claudeにこう聞きました:</div>
-    <div class="text">「2月1日の入試に向けて、今日からの学習計画を立てて」</div>
+    <div class="text">「うちの子に合った学習計画を立てて」</div>
   </div>
 
-  <div class="countdown">
-    <div class="days" id="countdownDays">--</div>
-    <div class="label-text">入試まであと<span id="countdownText">--</span>日</div>
-  </div>
-
-  <div class="card">
-    <h3>月別カレンダー</h3>
-    <div class="subject-legend">
-      <span><span class="legend-dot" style="background:#E74C3C"></span>国語</span>
-      <span><span class="legend-dot" style="background:#3498DB"></span>算数</span>
-      <span><span class="legend-dot" style="background:#27AE60"></span>理科</span>
-      <span><span class="legend-dot" style="background:#F39C12"></span>社会</span>
+  <div class="card" id="plannerForm">
+    <h3>基本情報</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>お名前（ニックネーム可）</label>
+        <input type="text" id="studentName" placeholder="例: たろう">
+      </div>
+      <div class="form-group">
+        <label>学年</label>
+        <select id="studentGrade">
+          <option value="4">小学4年生</option>
+          <option value="5">小学5年生</option>
+          <option value="6" selected>小学6年生</option>
+          <option value="7">中学1年生</option>
+          <option value="8">中学2年生</option>
+          <option value="9">中学3年生</option>
+        </select>
+      </div>
     </div>
-    <div class="calendar-grid" id="calendarGrid"></div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>学習開始日</label>
+        <input type="date" id="planStartDate">
+      </div>
+      <div class="form-group">
+        <label>終了日（受験日・目標日）</label>
+        <input type="date" id="planEndDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>志望校（任意）</label>
+      <input type="text" id="targetSchool" placeholder="例: 開成中学">
+    </div>
+
+    <h3 style="margin-top:14px">曜日ごとの自主学習時間（時間）</h3>
+    <div class="weekday-hours-grid">
+      <div class="day-cell"><label>月</label><input type="number" id="wh_1" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>火</label><input type="number" id="wh_2" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>水</label><input type="number" id="wh_3" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>木</label><input type="number" id="wh_4" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>金</label><input type="number" id="wh_5" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>土</label><input type="number" id="wh_6" min="0" max="12" step="0.5" value="4"></div>
+      <div class="day-cell"><label>日</label><input type="number" id="wh_0" min="0" max="12" step="0.5" value="4"></div>
+    </div>
+
+    <h3 style="margin-top:14px">科目ごとのテキスト・単元</h3>
+    <div id="subjectCardsHolder">
+      <!-- filled by JS based on SUBJ_INFO -->
+    </div>
+    <div style="font-size:0.78rem;color:#888;margin-bottom:8px">
+      ※ 各単元にページ数を入れると、終了日まで均等に配分された日別タスクが自動生成されます
+    </div>
+
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="generatePlan()">学習プランを作成</button>
+    </div>
   </div>
 
-  <div class="card">
-    <h3>今週のスケジュール</h3>
-    <table class="schedule-table">
-      <thead>
-        <tr><th></th><th>16:00-17:00</th><th>17:00-18:00</th><th>19:00-20:00</th></tr>
-      </thead>
-      <tbody>
-        <tr><th>月</th><td class="math">算数</td><td class="japanese">国語</td><td>-</td></tr>
-        <tr><th>火</th><td class="science">理科</td><td class="math">算数</td><td>-</td></tr>
-        <tr><th>水</th><td class="japanese">国語</td><td class="social">社会</td><td>-</td></tr>
-        <tr><th>木</th><td class="math">算数</td><td class="science">理科</td><td>-</td></tr>
-        <tr><th>金</th><td class="social">社会</td><td class="japanese">国語</td><td>-</td></tr>
-        <tr><th>土</th><td class="math">算数</td><td class="science">理科</td><td class="japanese">国語</td></tr>
-        <tr><th>日</th><td class="exam">過去問</td><td class="exam">過去問</td><td>-</td></tr>
-      </tbody>
-    </table>
-  </div>
+  <div class="generated-schedule" id="generatedPlan">
+    <div class="countdown-banner">
+      <div class="days" id="countdownDays">--</div>
+      <div class="label-text"><span id="studentNameDisplay"></span>の<span id="targetSchoolDisplay"></span>目標日まであと<span id="countdownText">--</span>日</div>
+    </div>
 
-  <div class="card">
-    <h3>今日のタスク</h3>
-    <ul class="task-list" id="taskList">
-      <li><input type="checkbox" id="task1"><label for="task1">算数: 割合の文章題 10問</label></li>
-      <li><input type="checkbox" id="task2"><label for="task2">国語: 漢字テスト20問 + 読解1題</label></li>
-      <li><input type="checkbox" id="task3"><label for="task3">理科: 光と音の単元 復習プリント</label></li>
-    </ul>
+    <div class="card">
+      <h3>科目別 学習ペース</h3>
+      <div id="subjectPaceSummary" style="font-size:0.85rem;line-height:1.8"></div>
+    </div>
+
+    <div class="card">
+      <h3>今日の学習タスク</h3>
+      <ul class="task-list" id="dailyTasks"></ul>
+    </div>
+
+    <div class="card">
+      <h3>週間カレンダー（直近2週間）</h3>
+      <div class="daily-tasks-grouped" id="dailyTasksGrouped"></div>
+    </div>
+
+    <div class="card">
+      <h3>学習のポイント</h3>
+      <ul id="studyTips" style="list-style:none;font-size:0.88rem;line-height:2"></ul>
+    </div>
+
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-sm btn-outline" onclick="editPlan()">設定を変更</button>
+      <button class="btn btn-sm btn-danger" onclick="clearPlan()">プランを削除</button>
+    </div>
   </div>
 </div>
 
-<!-- ========== Tab 3: Analysis ========== -->
+<!-- ========== Tab 3: Score Tracker (v2) ========== -->
 <div class="tab-content" id="tab2">
   <div class="prompt-box">
     <div class="label">Claudeにこう聞きました:</div>
-    <div class="text">「このテスト結果を分析して、弱点と復習プランを教えて」</div>
+    <div class="text">「テストの帳票から、科目別・単元別・大問別に点数と偏差値を分析できるようにして。同じ種類のテストを10回まで記録できるように」</div>
   </div>
 
+  <!-- Step 1: Define test template -->
   <div class="card">
-    <h3>算数テスト 単元別分析</h3>
-    <div class="charts-row">
-      <div class="chart-box"><canvas id="radarChart"></canvas></div>
-      <div class="chart-box"><canvas id="barChart"></canvas></div>
+    <h3>1. テストの種類（テンプレート）を選ぶ</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <select id="testTemplateSelect" onchange="onTemplateChange()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-family:inherit">
+        <option value="">（新しいテンプレートを作る）</option>
+      </select>
+      <button class="btn btn-sm btn-outline" onclick="newTemplate()">新規作成</button>
+      <button class="btn btn-sm btn-danger" id="deleteTemplateBtn" onclick="deleteTemplate()" style="display:none">このテンプレートを削除</button>
+    </div>
+
+    <div id="templateEditor" style="display:none">
+      <div class="form-row mb-12">
+        <div class="form-group">
+          <label>テスト名（例: 〇〇塾公開模試、1年 統一テストなど）</label>
+          <input type="text" id="templateName" placeholder="例: サピックス 合格力判定SO">
+        </div>
+        <div class="form-group">
+          <label>満点 (共通)</label>
+          <input type="number" id="templateMaxScore" min="50" max="500" value="100">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>科目（チェックした科目ごとに単元と大問を登録できます）</label>
+        <div class="checkbox-group" id="templateSubjects">
+          <label><input type="checkbox" value="math" checked> 算数/数学</label>
+          <label><input type="checkbox" value="japanese" checked> 国語</label>
+          <label><input type="checkbox" value="science" checked> 理科</label>
+          <label><input type="checkbox" value="social" checked> 社会</label>
+          <label><input type="checkbox" value="english"> 英語</label>
+        </div>
+      </div>
+      <div id="templateUnitsHolder"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" onclick="saveTemplate()">テンプレートを保存</button>
+      </div>
     </div>
   </div>
 
-  <div class="ba-cards">
-    <div class="ba-card before">
-      <h4>Before</h4>
-      <ul>
-        <li>間違えた問題を見直すだけ</li>
-        <li>何が弱点かわからない</li>
-        <li>同じミスを繰り返す</li>
-      </ul>
-    </div>
-    <div class="ba-card after">
-      <h4>After（Claudeで分析）</h4>
-      <ul>
-        <li>弱点パターンを可視化</li>
-        <li>重点学習すべき分野が明確</li>
-        <li>類題で確実に定着</li>
-      </ul>
+  <!-- Step 2: Enter test scores for this template -->
+  <div class="card" id="testEntryCard" style="display:none">
+    <h3>2. テスト結果を入力（最大10回）</h3>
+    <div class="test-selector-bar" id="testInstanceBar"></div>
+    <div id="testInstanceEditor"></div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="saveCurrentInstance()">この回の結果を保存</button>
     </div>
   </div>
 
-  <div class="card">
-    <h3>改善提案</h3>
-    <ol class="suggestion-list">
-      <li><strong>割合:</strong> 基礎から段階的に。まず「もとにする量」の概念を固める</li>
-      <li><strong>文章題:</strong> 問題文の線引き → 図解 → 立式の3ステップを習慣化</li>
-      <li><strong>速さ:</strong> 「み・は・じ」の公式だけでなく、単位変換の練習を追加</li>
-    </ol>
+  <!-- Step 3: Analysis -->
+  <div id="analysisSection" class="hidden">
+    <div class="card">
+      <h3>科目別スコア（最新回）</h3>
+      <div class="subject-score-summary" id="subjectScoreSummary"></div>
+    </div>
+
+    <div class="card">
+      <h3>成績チャート</h3>
+      <div class="charts-row">
+        <div class="chart-box"><canvas id="radarChart"></canvas></div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>単元・大問別の平均点 vs 生徒の点数</h3>
+      <div id="unitAnalysisHolder" style="overflow-x:auto"></div>
+    </div>
+
+    <div class="card">
+      <h3>学習アドバイス</h3>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+  </div>
+
+  <div id="noDataMessage" class="empty-state">
+    テンプレートを作ってテスト結果を入力すると、ここに分析が表示されます
   </div>
 </div>
 
@@ -554,394 +1085,1717 @@ body {
 <div class="tab-content" id="tab3">
   <div class="prompt-box">
     <div class="label">Claudeにこう聞きました:</div>
-    <div class="text">「割合が苦手な小6向けに、練習問題を5問作って。解説付きで」</div>
+    <div class="text">「苦手分野に合わせた練習問題を出して。解説付きで」</div>
   </div>
 
-  <div class="score-display" id="scoreDisplay"></div>
-
-  <div class="quiz-item" id="q1">
-    <div class="result-icon"></div>
-    <div class="q-number">問1</div>
-    <div class="q-text">ある学校の生徒数は500人で、そのうち40%が女子です。女子は何人ですか？</div>
-    <div class="choices">
-      <label><input type="radio" name="q1" value="a">180人</label>
-      <label><input type="radio" name="q1" value="b">200人</label>
-      <label><input type="radio" name="q1" value="c">250人</label>
-      <label><input type="radio" name="q1" value="d">220人</label>
+  <div class="card">
+    <div class="quiz-config">
+      <div class="form-group">
+        <label>科目</label>
+        <select id="quizSubject">
+          <option value="math">算数</option>
+          <option value="japanese">国語</option>
+          <option value="science">理科</option>
+          <option value="social">社会</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>分野</label>
+        <select id="quizTopic"></select>
+      </div>
+      <div class="form-group">
+        <label>難易度</label>
+        <select id="quizDifficulty">
+          <option value="basic">基本</option>
+          <option value="standard" selected>標準</option>
+          <option value="advanced">応用</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="generateQuiz()">出題</button>
     </div>
-    <div class="explanation">500 x 0.4 = 200（百分率を小数に直して掛ける）</div>
   </div>
 
-  <div class="quiz-item" id="q2">
-    <div class="result-icon"></div>
-    <div class="q-number">問2</div>
-    <div class="q-text">定価2000円の商品が30%引きで売られています。売り値はいくらですか？</div>
-    <div class="choices">
-      <label><input type="radio" name="q2" value="a">600円</label>
-      <label><input type="radio" name="q2" value="b">1400円</label>
-      <label><input type="radio" name="q2" value="c">1300円</label>
-      <label><input type="radio" name="q2" value="d">1600円</label>
-    </div>
-    <div class="explanation">2000 x (1 - 0.3) = 2000 x 0.7 = 1400</div>
-  </div>
-
-  <div class="quiz-item" id="q3">
-    <div class="result-icon"></div>
-    <div class="q-number">問3</div>
-    <div class="q-text">テストで80点を取りました。これは満点の64%にあたります。満点は何点ですか？</div>
-    <div class="choices">
-      <label><input type="radio" name="q3" value="a">100点</label>
-      <label><input type="radio" name="q3" value="b">120点</label>
-      <label><input type="radio" name="q3" value="c">125点</label>
-      <label><input type="radio" name="q3" value="d">150点</label>
-    </div>
-    <div class="explanation">80 / 0.64 = 125（もとにする量 = 比べる量 / 割合）</div>
-  </div>
-
-  <div class="quiz-item" id="q4">
-    <div class="result-icon"></div>
-    <div class="q-number">問4</div>
-    <div class="q-text">花子さんのクラスは35人で、そのうち犬を飼っている人は7人です。犬を飼っている人の割合は何%ですか？</div>
-    <div class="choices">
-      <label><input type="radio" name="q4" value="a">15%</label>
-      <label><input type="radio" name="q4" value="b">25%</label>
-      <label><input type="radio" name="q4" value="c">20%</label>
-      <label><input type="radio" name="q4" value="d">35%</label>
-    </div>
-    <div class="explanation">7 / 35 = 0.2 → 20%</div>
-  </div>
-
-  <div class="quiz-item" id="q5">
-    <div class="result-icon"></div>
-    <div class="q-number">問5</div>
-    <div class="q-text">ある店で昨日は120個のパンが売れました。今日は昨日より25%多く売れました。今日は何個売れましたか？</div>
-    <div class="choices">
-      <label><input type="radio" name="q5" value="a">145個</label>
-      <label><input type="radio" name="q5" value="b">130個</label>
-      <label><input type="radio" name="q5" value="c">150個</label>
-      <label><input type="radio" name="q5" value="d">140個</label>
-    </div>
-    <div class="explanation">120 x (1 + 0.25) = 120 x 1.25 = 150</div>
-  </div>
-
-  <div class="quiz-buttons">
-    <button class="btn btn-primary" id="checkBtn" onclick="checkAnswers()">答え合わせ</button>
-    <button class="btn btn-secondary" id="resetBtn" onclick="resetQuiz()">もう一度</button>
+  <div class="score-display" id="quizScore"></div>
+  <div id="quizArea"></div>
+  <div class="quiz-buttons" id="quizButtons" style="display:none">
+    <button class="btn btn-primary" id="checkBtn" onclick="checkQuiz()">答え合わせ</button>
+    <button class="btn btn-secondary" id="retryBtn" style="display:none" onclick="generateQuiz()">別の問題</button>
   </div>
 </div>
 
-<div class="footer">Claudeが生成したデモアプリです</div>
+<div class="footer">
+  Claudeが生成したデモアプリです / データはこの端末のみに保存されます
+</div>
 
 <script>
+// ==================== Global State ====================
+const STORAGE_KEY = 'aiStudyApp';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+const SUBJ_INFO = {
+  math:     { name: '算数/数学', short: '算', cls: 'subj-math', tag: 'st-math', color: '#3498DB' },
+  japanese: { name: '国語',      short: '国', cls: 'subj-jpn',  tag: 'st-jpn',  color: '#E74C3C' },
+  science:  { name: '理科',      short: '理', cls: 'subj-sci',  tag: 'st-sci',  color: '#27AE60' },
+  social:   { name: '社会',      short: '社', cls: 'subj-soc',  tag: 'st-soc',  color: '#F39C12' },
+  english:  { name: '英語',      short: '英', cls: 'subj-eng',  tag: 'st-eng',  color: '#8E44AD' },
+};
+
 // ==================== Tab Switching ====================
 function switchTab(idx) {
   document.querySelectorAll('.tab-bar button').forEach((b,i) => b.classList.toggle('active', i===idx));
   document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('active', i===idx));
-  if (idx === 2) initCharts();
+  if (idx === 2) refreshAnalysis();
+  if (idx === 3) updateTopicOptions();
 }
 
-// ==================== Tab 1: Refraction ====================
-const canvas = document.getElementById('refractionCanvas');
-const ctx = canvas.getContext('2d');
-const slider = document.getElementById('angleSlider');
-const n1 = 1.00, n2 = 1.33;
-
-function drawRefraction() {
-  const W = canvas.width, H = canvas.height;
-  const midY = H / 2;
-  const angle1 = parseFloat(slider.value);
-  const angle1Rad = angle1 * Math.PI / 180;
-  const sinAngle2 = (n1 * Math.sin(angle1Rad)) / n2;
-  const angle2Rad = Math.asin(Math.min(sinAngle2, 1));
-  const angle2 = angle2Rad * 180 / Math.PI;
-
-  // Background
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#e8f0fe';
-  ctx.fillRect(0, 0, W, midY);
-  ctx.fillStyle = '#b3d4fc';
-  ctx.fillRect(0, midY, W, midY);
-
-  // Labels
-  ctx.fillStyle = '#4A6FA5';
-  ctx.font = '14px system-ui';
-  ctx.fillText('空気 (n=1.00)', 10, 25);
-  ctx.fillStyle = '#2a6dbf';
-  ctx.fillText('水 (n=1.33)', 10, midY + 25);
-
-  // Surface line
-  ctx.strokeStyle = '#999';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([5,5]);
-  ctx.beginPath();
-  ctx.moveTo(0, midY);
-  ctx.lineTo(W, midY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // Normal line (dashed)
-  ctx.strokeStyle = '#aaa';
-  ctx.lineWidth = 1;
-  ctx.setLineDash([4,4]);
-  ctx.beginPath();
-  ctx.moveTo(W/2, 20);
-  ctx.lineTo(W/2, H - 20);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#999';
-  ctx.font = '12px system-ui';
-  ctx.fillText('法線', W/2 + 4, 35);
-
-  const hitX = W / 2;
-  const hitY = midY;
-
-  // Incident ray
-  const rayLen = 180;
-  const startX = hitX - rayLen * Math.sin(angle1Rad);
-  const startY = hitY - rayLen * Math.cos(angle1Rad);
-
-  ctx.strokeStyle = '#F5C518';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(startX, startY);
-  ctx.lineTo(hitX, hitY);
-  ctx.stroke();
-
-  // Arrow on incident ray
-  drawArrow(ctx, startX, startY, hitX, hitY, '#F5C518');
-
-  // Refracted ray
-  const endX = hitX + rayLen * Math.sin(angle2Rad);
-  const endY = hitY + rayLen * Math.cos(angle2Rad);
-
-  ctx.strokeStyle = '#FF8C00';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(hitX, hitY);
-  ctx.lineTo(endX, endY);
-  ctx.stroke();
-
-  drawArrow(ctx, hitX, hitY, endX, endY, '#FF8C00');
-
-  // Angle arcs
-  drawArc(ctx, hitX, hitY, 40, -Math.PI/2, -Math.PI/2 + angle1Rad, '#F5C518', false);
-  drawArc(ctx, hitX, hitY, 40, Math.PI/2 - angle2Rad, Math.PI/2, '#FF8C00', false);
-
-  // Angle labels
-  ctx.fillStyle = '#F5C518';
-  ctx.font = 'bold 13px system-ui';
-  ctx.fillText('θ1', hitX + 45, hitY - 15);
-  ctx.fillStyle = '#FF8C00';
-  ctx.fillText('θ2', hitX + 45, hitY + 25);
-
-  // Update displays
-  document.getElementById('angleValue').textContent = angle1;
-  document.getElementById('dispAngle1').textContent = angle1.toFixed(1);
-  document.getElementById('dispAngle2').textContent = angle2.toFixed(1);
+// ==================== Demo Switcher ====================
+function switchDemo(idx) {
+  document.querySelectorAll('.demo-switcher button').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.demo-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  if (idx === 0) drawMoon();
+  if (idx === 1) updateGraph();
+  if (idx === 2) drawCube();
 }
 
-function drawArrow(ctx, x1, y1, x2, y2, color) {
-  const dx = x2 - x1, dy = y2 - y1;
-  const len = Math.sqrt(dx*dx + dy*dy);
-  const ux = dx/len, uy = dy/len;
-  const mx = (x1+x2)/2, my = (y1+y2)/2;
-  const sz = 8;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(mx + ux*sz, my + uy*sz);
-  ctx.lineTo(mx - ux*sz - uy*sz*0.5, my - uy*sz + ux*sz*0.5);
-  ctx.lineTo(mx - ux*sz + uy*sz*0.5, my - uy*sz - ux*sz*0.5);
-  ctx.closePath();
-  ctx.fill();
+// ==================== Demo 0: Moon Phase ====================
+const moonOrbit = document.getElementById('moonOrbitCanvas');
+const moonView = document.getElementById('moonViewCanvas');
+const moonOCtx = moonOrbit.getContext('2d');
+const moonVCtx = moonView.getContext('2d');
+let moonAnimTimer = null;
+
+function phaseInfo(angleDeg) {
+  // angle: 0=新月（太陽と同じ方向）、90=上弦、180=満月、270=下弦
+  const a = ((angleDeg % 360) + 360) % 360;
+  if (a < 10 || a >= 350) return { name: '新月', detail: '新月（太陽と同じ方向にあり見えない）', visible: '昼間（ほぼ見えない）', meridian: '正午ごろ' };
+  if (a < 80) return { name: '三日月（上弦前）', detail: '右側が細く光る三日月', visible: '夕方から宵の西の空', meridian: '午後3時ごろ' };
+  if (a < 100) return { name: '上弦の月', detail: '右半分が光る半月（上弦）', visible: '夕方から夜中の南〜西', meridian: '日没ごろ（18時前後）' };
+  if (a < 170) return { name: '十三夜月（上弦後）', detail: '右側の大部分が光る', visible: '夕方から明け方近くまで', meridian: '21時ごろ' };
+  if (a < 190) return { name: '満月', detail: '満月（全部光って見える）', visible: '一晩中（夕方〜明け方）', meridian: '真夜中（0時ごろ）' };
+  if (a < 260) return { name: '居待月（満月後）', detail: '左側の大部分が光る', visible: '夜遅くから朝まで', meridian: '午前3時ごろ' };
+  if (a < 280) return { name: '下弦の月', detail: '左半分が光る半月（下弦）', visible: '真夜中から午前の東〜南', meridian: '日の出ごろ（6時前後）' };
+  return { name: '有明月（下弦後）', detail: '左側が細く光る三日月の逆', visible: '明け方の東の空', meridian: '午前9時ごろ' };
 }
 
-function drawArc(ctx, cx, cy, r, startA, endA, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, startA, endA);
-  ctx.stroke();
-}
+function drawMoon() {
+  const angle = parseFloat(document.getElementById('moonAngle').value);
+  document.getElementById('moonAngleVal').textContent = angle + '度';
+  const rad = angle * Math.PI / 180;
+  const info = phaseInfo(angle);
 
-slider.addEventListener('input', drawRefraction);
-drawRefraction();
+  // --- Orbit diagram (top-down view) ---
+  const W = moonOrbit.width, H = moonOrbit.height;
+  moonOCtx.clearRect(0, 0, W, H);
+  const cx = W * 0.58, cy = H / 2;
 
-// ==================== Tab 2: Countdown & Calendar ====================
-function updateCountdown() {
-  const target = new Date(2027, 1, 1);
-  const now = new Date();
-  const diff = Math.ceil((target - now) / (1000*60*60*24));
-  document.getElementById('countdownDays').textContent = diff;
-  document.getElementById('countdownText').textContent = diff;
-}
-updateCountdown();
+  // Sun (right side)
+  moonOCtx.fillStyle = '#FDB813';
+  moonOCtx.beginPath(); moonOCtx.arc(W - 36, cy, 26, 0, Math.PI*2); moonOCtx.fill();
+  moonOCtx.fillStyle = '#fff'; moonOCtx.font = 'bold 12px system-ui'; moonOCtx.textAlign = 'center';
+  moonOCtx.fillText('太陽', W - 36, cy + 4);
 
-function buildCalendars() {
-  const grid = document.getElementById('calendarGrid');
-  const now = new Date();
-  const startMonth = now.getMonth();
-  const startYear = now.getFullYear();
-  const subjects = ['#3498DB','#E74C3C','#27AE60','#F39C12'];
-  const dayNames = ['日','月','火','水','木','金','土'];
+  // Sun rays (going left)
+  moonOCtx.strokeStyle = 'rgba(253,184,19,0.25)';
+  moonOCtx.lineWidth = 1;
+  for (let i = -3; i <= 3; i++) {
+    moonOCtx.beginPath();
+    moonOCtx.moveTo(W - 60, cy + i * 18);
+    moonOCtx.lineTo(cx + 40, cy + i * 18);
+    moonOCtx.stroke();
+  }
 
-  // Generate months from now to January 2027
-  const endDate = new Date(2027, 1, 1);
-  let d = new Date(startYear, startMonth, 1);
+  // Moon orbit
+  const orbitR = 100;
+  moonOCtx.strokeStyle = '#4A6FA5'; moonOCtx.lineWidth = 1; moonOCtx.setLineDash([3,3]);
+  moonOCtx.beginPath(); moonOCtx.arc(cx, cy, orbitR, 0, Math.PI*2); moonOCtx.stroke();
+  moonOCtx.setLineDash([]);
 
-  while (d < endDate) {
-    const y = d.getFullYear();
-    const m = d.getMonth();
-    const cal = document.createElement('div');
-    cal.className = 'mini-cal';
+  // Earth
+  moonOCtx.fillStyle = '#3498DB';
+  moonOCtx.beginPath(); moonOCtx.arc(cx, cy, 18, 0, Math.PI*2); moonOCtx.fill();
+  moonOCtx.fillStyle = '#fff'; moonOCtx.font = 'bold 11px system-ui';
+  moonOCtx.fillText('地球', cx, cy + 3);
 
-    const title = document.createElement('div');
-    title.className = 'month-title';
-    title.textContent = `${y}年${m+1}月`;
-    cal.appendChild(title);
+  // Moon position on orbit (0度=新月は太陽側＝右)
+  // 角度=0 → 太陽側（右）、90 → 上（北極側）、180 → 反対側（左）、270 → 下
+  const mx = cx + orbitR * Math.cos(-rad);
+  const my = cy + orbitR * Math.sin(-rad);
 
-    const dg = document.createElement('div');
-    dg.className = 'days-grid';
+  // Moon: illuminated half faces sun (toward right = +x)
+  // Shadow side faces left (-x)
+  moonOCtx.save();
+  moonOCtx.translate(mx, my);
+  // shadow circle
+  moonOCtx.fillStyle = '#2c3e50';
+  moonOCtx.beginPath(); moonOCtx.arc(0, 0, 12, 0, Math.PI*2); moonOCtx.fill();
+  // lit half (right side toward sun)
+  moonOCtx.fillStyle = '#F5F5F5';
+  moonOCtx.beginPath(); moonOCtx.arc(0, 0, 12, -Math.PI/2, Math.PI/2); moonOCtx.fill();
+  moonOCtx.strokeStyle = '#888'; moonOCtx.lineWidth = 1;
+  moonOCtx.beginPath(); moonOCtx.arc(0, 0, 12, 0, Math.PI*2); moonOCtx.stroke();
+  moonOCtx.restore();
 
-    dayNames.forEach(dn => {
-      const dh = document.createElement('div');
-      dh.className = 'day-header';
-      dh.textContent = dn;
-      dg.appendChild(dh);
-    });
+  moonOCtx.fillStyle = '#333'; moonOCtx.font = 'bold 11px system-ui'; moonOCtx.textAlign = 'center';
+  moonOCtx.fillText('月', mx, my - 18);
 
-    const firstDay = new Date(y, m, 1).getDay();
-    const daysInMonth = new Date(y, m+1, 0).getDate();
+  // Viewer direction from earth
+  moonOCtx.strokeStyle = 'rgba(217,119,87,0.5)';
+  moonOCtx.setLineDash([2,3]); moonOCtx.lineWidth = 1;
+  moonOCtx.beginPath(); moonOCtx.moveTo(cx, cy); moonOCtx.lineTo(mx, my); moonOCtx.stroke();
+  moonOCtx.setLineDash([]);
 
-    for (let i = 0; i < firstDay; i++) {
-      dg.appendChild(document.createElement('div'));
+  // Labels for cardinal positions
+  moonOCtx.fillStyle = '#888'; moonOCtx.font = '10px system-ui';
+  moonOCtx.fillText('新月', cx + orbitR + 18, cy + 3);
+  moonOCtx.fillText('満月', cx - orbitR - 18, cy + 3);
+  moonOCtx.fillText('上弦', cx, cy - orbitR - 8);
+  moonOCtx.fillText('下弦', cx, cy + orbitR + 16);
+
+  // --- View from Earth ---
+  const VW = moonView.width, VH = moonView.height;
+  moonVCtx.clearRect(0, 0, VW, VH);
+  // Background gradient (night sky)
+  const grad = moonVCtx.createRadialGradient(VW/2, VH/2, 20, VW/2, VH/2, VW/2);
+  grad.addColorStop(0, '#1a2540');
+  grad.addColorStop(1, '#0b1220');
+  moonVCtx.fillStyle = grad;
+  moonVCtx.fillRect(0, 0, VW, VH);
+
+  // Stars
+  moonVCtx.fillStyle = 'rgba(255,255,255,0.6)';
+  const starSeed = 42;
+  for (let i = 0; i < 40; i++) {
+    const sx = ((starSeed * (i+1) * 13) % VW);
+    const sy = ((starSeed * (i+1) * 7) % VH);
+    moonVCtx.fillRect(sx, sy, 1, 1);
+  }
+
+  // Moon (large, as seen from Earth) - pixel-based terminator
+  const mR = 90;
+  const mcx = VW/2, mcy = VH/2;
+  const phi = ((rad % (Math.PI*2)) + Math.PI*2) % (Math.PI*2);
+  const cosphi = Math.cos(phi);
+  const bufSize = Math.ceil(mR * 2) + 4;
+  const x0 = Math.floor(mcx - mR - 2);
+  const y0 = Math.floor(mcy - mR - 2);
+  const img = moonVCtx.createImageData(bufSize, bufSize);
+  for (let py = 0; py < bufSize; py++) {
+    for (let px = 0; px < bufSize; px++) {
+      const dx = (x0 + px) - mcx;
+      const dy = (y0 + py) - mcy;
+      const d2 = dx*dx + dy*dy;
+      const idx = (py * bufSize + px) * 4;
+      if (d2 > mR*mR) { img.data[idx+3] = 0; continue; }
+      const sqrtPart = Math.sqrt(Math.max(0, 1 - (dy/mR)*(dy/mR)));
+      let lit;
+      if (phi <= Math.PI) {
+        lit = (dx / mR) > cosphi * sqrtPart;
+      } else {
+        lit = (dx / mR) < -cosphi * sqrtPart;
+      }
+      if (lit) { img.data[idx]=0xF5; img.data[idx+1]=0xF5; img.data[idx+2]=0xF5; }
+      else { img.data[idx]=0x1d; img.data[idx+1]=0x2a; img.data[idx+2]=0x3a; }
+      img.data[idx+3] = 255;
     }
+  }
+  moonVCtx.putImageData(img, x0, y0);
 
-    for (let day = 1; day <= daysInMonth; day++) {
-      const cell = document.createElement('div');
-      cell.className = 'day-cell';
-      cell.textContent = day;
-      const dotColor = subjects[(day + m) % 4];
-      const dot = document.createElement('span');
-      dot.className = 'dot';
-      dot.style.background = dotColor;
-      cell.appendChild(dot);
-      dg.appendChild(cell);
-    }
+  // Moon outline
+  moonVCtx.strokeStyle = 'rgba(255,255,255,0.3)';
+  moonVCtx.lineWidth = 1;
+  moonVCtx.beginPath(); moonVCtx.arc(mcx, mcy, mR, 0, Math.PI*2); moonVCtx.stroke();
 
-    cal.appendChild(dg);
-    grid.appendChild(cal);
-    d = new Date(y, m + 1, 1);
+  // Update labels
+  document.getElementById('moonPhaseName').textContent = info.name;
+  document.getElementById('moonPhaseDetail').textContent = info.detail;
+  document.getElementById('moonVisibleTime').textContent = info.visible;
+  document.getElementById('moonMeridian').textContent = info.meridian;
+  const age = ((angle / 360) * 29.5).toFixed(1);
+  document.getElementById('moonAge').textContent = age;
+}
+
+function toggleMoonAnim() {
+  const btn = document.getElementById('moonAnimBtn');
+  if (moonAnimTimer) {
+    clearInterval(moonAnimTimer);
+    moonAnimTimer = null;
+    btn.textContent = '自動再生';
+  } else {
+    btn.textContent = '停止';
+    moonAnimTimer = setInterval(() => {
+      const slider = document.getElementById('moonAngle');
+      let v = parseInt(slider.value) + 3;
+      if (v > 360) v = 0;
+      slider.value = v;
+      drawMoon();
+    }, 80);
   }
 }
-buildCalendars();
 
-// Task checkboxes
-document.getElementById('taskList').addEventListener('change', function(e) {
-  if (e.target.type === 'checkbox') {
-    e.target.parentElement.classList.toggle('checked', e.target.checked);
+// ==================== Demo 1: Proportional/Inverse Graph ====================
+const gCanvas = document.getElementById('graphCanvas');
+const gCtx = gCanvas.getContext('2d');
+const G = { W: 560, H: 560, range: 10, padding: 40 };
+
+function graphToPixel(gx, gy) {
+  const scaleX = (G.W - G.padding * 2) / (G.range * 2);
+  const scaleY = (G.H - G.padding * 2) / (G.range * 2);
+  return { x: G.padding + (gx + G.range) * scaleX, y: G.padding + (G.range - gy) * scaleY };
+}
+function pixelToGraph(px, py) {
+  const scaleX = (G.W - G.padding * 2) / (G.range * 2);
+  const scaleY = (G.H - G.padding * 2) / (G.range * 2);
+  return { x: (px - G.padding) / scaleX - G.range, y: G.range - (py - G.padding) / scaleY };
+}
+
+function drawGraph() {
+  const propA = parseFloat(document.getElementById('propA').value) / 10;
+  const invA = parseFloat(document.getElementById('invA').value) / 10;
+  gCtx.clearRect(0, 0, G.W, G.H);
+  gCtx.fillStyle = '#fff'; gCtx.fillRect(0, 0, G.W, G.H);
+
+  gCtx.strokeStyle = '#f0f0f0'; gCtx.lineWidth = 1;
+  for (let i = -G.range; i <= G.range; i++) {
+    const p1 = graphToPixel(i, -G.range), p2 = graphToPixel(i, G.range);
+    gCtx.beginPath(); gCtx.moveTo(p1.x, p1.y); gCtx.lineTo(p2.x, p2.y); gCtx.stroke();
+    const p3 = graphToPixel(-G.range, i), p4 = graphToPixel(G.range, i);
+    gCtx.beginPath(); gCtx.moveTo(p3.x, p3.y); gCtx.lineTo(p4.x, p4.y); gCtx.stroke();
+  }
+  const origin = graphToPixel(0, 0);
+  gCtx.strokeStyle = '#333'; gCtx.lineWidth = 2;
+  gCtx.beginPath(); gCtx.moveTo(G.padding, origin.y); gCtx.lineTo(G.W - G.padding, origin.y); gCtx.stroke();
+  gCtx.beginPath(); gCtx.moveTo(origin.x, G.padding); gCtx.lineTo(origin.x, G.H - G.padding); gCtx.stroke();
+
+  gCtx.fillStyle = '#333'; gCtx.font = '13px system-ui'; gCtx.textAlign = 'center';
+  for (let i = -G.range; i <= G.range; i++) {
+    if (i === 0 || i % 2 !== 0) continue;
+    const px = graphToPixel(i, 0);
+    gCtx.fillText(i, px.x, origin.y + 16);
+    const py = graphToPixel(0, i);
+    gCtx.textAlign = 'right'; gCtx.fillText(i, origin.x - 6, py.y + 4); gCtx.textAlign = 'center';
+  }
+  gCtx.fillText('x', G.W - G.padding + 16, origin.y + 4);
+  gCtx.fillText('y', origin.x, G.padding - 10);
+  gCtx.fillText('O', origin.x - 10, origin.y + 16);
+
+  if (Math.abs(propA) > 0.001) {
+    gCtx.strokeStyle = '#3498DB'; gCtx.lineWidth = 2.5;
+    gCtx.beginPath(); let first = true;
+    for (let px = G.padding; px <= G.W - G.padding; px += 1) {
+      const { x } = pixelToGraph(px, 0);
+      const y = propA * x;
+      if (Math.abs(y) > G.range) { first = true; continue; }
+      const pt = graphToPixel(x, y);
+      if (first) { gCtx.moveTo(pt.x, pt.y); first = false; } else gCtx.lineTo(pt.x, pt.y);
+    }
+    gCtx.stroke();
+  }
+  if (Math.abs(invA) > 0.001) {
+    gCtx.strokeStyle = '#E74C3C'; gCtx.lineWidth = 2.5;
+    gCtx.beginPath(); let first = true;
+    for (let px = G.padding; px <= G.W - G.padding; px += 1) {
+      const { x } = pixelToGraph(px, 0);
+      if (Math.abs(x) < 0.05) { first = true; continue; }
+      const y = invA / x;
+      if (Math.abs(y) > G.range) { first = true; continue; }
+      const pt = graphToPixel(x, y);
+      if (first) { gCtx.moveTo(pt.x, pt.y); first = false; } else gCtx.lineTo(pt.x, pt.y);
+    }
+    gCtx.stroke();
+  }
+  gCtx.fillStyle = '#3498DB';
+  gCtx.beginPath(); gCtx.arc(origin.x, origin.y, 4, 0, Math.PI * 2); gCtx.fill();
+
+  const intersections = [];
+  if (Math.abs(propA) > 0.001 && Math.abs(invA) > 0.001) {
+    const ratio = invA / propA;
+    if (ratio > 0) {
+      const ix = Math.sqrt(ratio), iy = propA * ix;
+      if (Math.abs(ix) <= G.range && Math.abs(iy) <= G.range) {
+        intersections.push({ x: ix, y: iy });
+        intersections.push({ x: -ix, y: -iy });
+      }
+    }
+  }
+  intersections.forEach(pt => {
+    const pp = graphToPixel(pt.x, pt.y);
+    gCtx.fillStyle = '#D97757';
+    gCtx.beginPath(); gCtx.arc(pp.x, pp.y, 5, 0, Math.PI * 2); gCtx.fill();
+    gCtx.font = 'bold 12px system-ui'; gCtx.textAlign = 'left';
+    gCtx.fillText('(' + pt.x.toFixed(1) + ', ' + pt.y.toFixed(1) + ')', pp.x + 8, pp.y - 8);
+  });
+
+  document.getElementById('propALabel').textContent = propA.toFixed(1);
+  document.getElementById('propAVal').textContent = propA.toFixed(1);
+  document.getElementById('invALabel').textContent = invA.toFixed(1);
+  document.getElementById('invAVal').textContent = invA.toFixed(1);
+  document.getElementById('propSign').textContent = propA >= 0 ? '正' : '負';
+  document.getElementById('invSign').textContent = invA >= 0 ? '正' : '負';
+  const intInfo = document.getElementById('intersectionInfo');
+  if (intersections.length > 0) {
+    intInfo.innerHTML = '交点: ' + intersections.map(p => '<span class="val">(' + p.x.toFixed(2) + ', ' + p.y.toFixed(2) + ')</span>').join(' と ');
+  } else if (Math.abs(propA) < 0.001) {
+    intInfo.textContent = '比例のa=0のため交点はありません';
+  } else {
+    intInfo.textContent = 'この組み合わせでは交点がありません（aの符号が異なるため）';
+  }
+}
+function updateGraph() { drawGraph(); }
+
+gCanvas.addEventListener('mousemove', function(e) {
+  const rect = gCanvas.getBoundingClientRect();
+  const sx = gCanvas.width / rect.width, sy = gCanvas.height / rect.height;
+  const px = (e.clientX - rect.left) * sx, py = (e.clientY - rect.top) * sy;
+  const { x, y } = pixelToGraph(px, py);
+  if (Math.abs(x) <= G.range && Math.abs(y) <= G.range) {
+    const pA = parseFloat(document.getElementById('propA').value) / 10;
+    const iA = parseFloat(document.getElementById('invA').value) / 10;
+    const yProp = pA * x;
+    const yInv = Math.abs(x) > 0.1 ? iA / x : null;
+    let text = 'x=' + x.toFixed(1) + ' | 比例 y=' + yProp.toFixed(1);
+    if (yInv !== null) text += ' | 反比例 y=' + yInv.toFixed(1);
+    document.getElementById('coordDisplay').textContent = text;
   }
 });
+gCanvas.addEventListener('mouseleave', () => {
+  document.getElementById('coordDisplay').textContent = 'グラフ上にマウスを乗せると座標が表示されます';
+});
 
-// ==================== Tab 3: Charts ====================
-let chartsInitialized = false;
-function initCharts() {
-  if (chartsInitialized) return;
-  chartsInitialized = true;
+// ==================== Demo 2: Cube Cross Section ====================
+const cubeCanvas = document.getElementById('cubeCanvas');
+const cubeCtx = cubeCanvas.getContext('2d');
+const faceCanvas = document.getElementById('cutFaceCanvas');
+const faceCtx = faceCanvas.getContext('2d');
 
-  const labels = ['計算', '図形', '文章題', '割合', '速さ'];
-  const data = [85, 60, 45, 30, 55];
-  const colors = ['#3498DB', '#27AE60', '#E74C3C', '#D97757', '#F39C12'];
+// Cube vertices (unit cube centered at origin)
+// Labels: A(000), B(100), C(110), D(010), E(001), F(101), G(111), H(011)
+const CUBE_VERTS = [
+  [-1,-1,-1], [1,-1,-1], [1,1,-1], [-1,1,-1],
+  [-1,-1, 1], [1,-1, 1], [1,1, 1], [-1,1, 1]
+];
+const CUBE_EDGES = [
+  [0,1],[1,2],[2,3],[3,0],  // bottom
+  [4,5],[5,6],[6,7],[7,4],  // top
+  [0,4],[1,5],[2,6],[3,7]   // verticals
+];
 
-  new Chart(document.getElementById('radarChart'), {
-    type: 'radar',
-    data: {
-      labels: labels,
-      datasets: [{
-        label: '得点率',
-        data: data,
-        backgroundColor: 'rgba(217,119,87,0.2)',
-        borderColor: '#D97757',
-        borderWidth: 2,
-        pointBackgroundColor: '#D97757'
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        r: {
-          beginAtZero: true,
-          max: 100,
-          ticks: { stepSize: 20 }
-        }
-      },
-      plugins: { legend: { display: false } }
+const CUBE_PRESETS = [
+  {
+    name: '対角三角形',
+    desc: '3つの頂点を結ぶと正三角形。1辺が面の対角線の長さ。',
+    shape: '正三角形',
+    points: [ [1,-1,-1], [-1,1,-1], [-1,-1,1] ]
+  },
+  {
+    name: '縦に半分',
+    desc: '上下の面を縦に切ると正方形（元の面と同じ）。',
+    shape: '正方形',
+    points: [ [0,-1,-1], [0,1,-1], [0,1,1], [0,-1,1] ]
+  },
+  {
+    name: '対角長方形',
+    desc: '向かい合う2辺に平行に斜めに切ると長方形。',
+    shape: '長方形',
+    points: [ [-1,-1,-1], [1,1,-1], [1,1,1], [-1,-1,1] ]
+  },
+  {
+    name: '等脚台形',
+    desc: '4点が等脚台形を作る。底辺の長さが違う切り方。',
+    shape: '等脚台形',
+    points: [ [-1,-1,-1], [1,-1,-1], [0.5,1,1], [-0.5,1,1] ]
+  },
+  {
+    name: '五角形',
+    desc: '5辺を通る切り方。5つの頂点を通る五角形。',
+    shape: '五角形',
+    points: [ [1,-1,-0.5], [1,1,-1], [-0.5,1,1], [-1,0.5,1], [-1,-1,0.5] ]
+  },
+  {
+    name: '正六角形',
+    desc: '各辺の中点6つを通ると正六角形。中学受験の頻出。',
+    shape: '正六角形',
+    points: [ [1,0,-1], [1,1,0], [0,1,1], [-1,1,0], [-1,0,-1]?null:[-1,0,-1], [0,-1,-1] ].filter(Boolean).slice(0,6)
+  }
+];
+
+// Replace hex preset with valid midpoints
+CUBE_PRESETS[5].points = [
+  [ 0,-1,-1], [ 1,-1, 0], [ 1, 0, 1], [ 0, 1, 1], [-1, 1, 0], [-1, 0,-1]
+];
+
+let currentCubePreset = 0;
+
+function project3D(p, rotY, rotX) {
+  // Rotate Y then X
+  const cy = Math.cos(rotY), sy = Math.sin(rotY);
+  const cx = Math.cos(rotX), sx = Math.sin(rotX);
+  let x = p[0], y = p[1], z = p[2];
+  // Y rotation (around vertical axis)
+  let x1 = cy * x + sy * z;
+  let z1 = -sy * x + cy * z;
+  // X rotation (around horizontal axis)
+  let y1 = cx * y - sx * z1;
+  let z2 = sx * y + cx * z1;
+  return { x: x1, y: y1, z: z2 };
+}
+
+function toScreen(projected, W, H, scale) {
+  return { x: W/2 + projected.x * scale, y: H/2 - projected.y * scale };
+}
+
+function drawCube() {
+  const W = cubeCanvas.width, H = cubeCanvas.height;
+  cubeCtx.clearRect(0, 0, W, H);
+  cubeCtx.fillStyle = '#fafbfd'; cubeCtx.fillRect(0, 0, W, H);
+
+  const rotY = parseFloat(document.getElementById('cubeRotY').value) * Math.PI / 180;
+  const rotX = parseFloat(document.getElementById('cubeRotX').value) * Math.PI / 180;
+  const scale = 85;
+
+  const projected = CUBE_VERTS.map(v => project3D(v, rotY, rotX));
+  const screen = projected.map(p => toScreen(p, W, H, scale));
+
+  // Back edges first (darker)
+  CUBE_EDGES.forEach((e, i) => {
+    const z = (projected[e[0]].z + projected[e[1]].z) / 2;
+    const p1 = screen[e[0]], p2 = screen[e[1]];
+    if (z < 0) {
+      cubeCtx.strokeStyle = '#bbb';
+      cubeCtx.setLineDash([4,4]);
+      cubeCtx.lineWidth = 1;
+    } else {
+      cubeCtx.strokeStyle = '#333';
+      cubeCtx.setLineDash([]);
+      cubeCtx.lineWidth = 2;
     }
+    cubeCtx.beginPath(); cubeCtx.moveTo(p1.x, p1.y); cubeCtx.lineTo(p2.x, p2.y); cubeCtx.stroke();
   });
+  cubeCtx.setLineDash([]);
 
-  new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-      labels: labels,
-      datasets: [{
-        label: '正答率 (%)',
-        data: data,
-        backgroundColor: colors,
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      scales: {
-        y: { beginAtZero: true, max: 100 }
-      },
-      plugins: { legend: { display: false } }
+  // Draw cut polygon
+  const preset = CUBE_PRESETS[currentCubePreset];
+  const cutProj = preset.points.map(p => project3D(p, rotY, rotX));
+  const cutScreen = cutProj.map(p => toScreen(p, W, H, scale));
+
+  // Fill
+  cubeCtx.fillStyle = 'rgba(217,119,87,0.35)';
+  cubeCtx.beginPath();
+  cutScreen.forEach((p, i) => {
+    if (i === 0) cubeCtx.moveTo(p.x, p.y);
+    else cubeCtx.lineTo(p.x, p.y);
+  });
+  cubeCtx.closePath();
+  cubeCtx.fill();
+  // Outline
+  cubeCtx.strokeStyle = '#D97757'; cubeCtx.lineWidth = 2.5;
+  cubeCtx.stroke();
+
+  // Vertices of cut
+  cubeCtx.fillStyle = '#D97757';
+  cutScreen.forEach(p => { cubeCtx.beginPath(); cubeCtx.arc(p.x, p.y, 4, 0, Math.PI*2); cubeCtx.fill(); });
+
+  // --- True shape of cross section (projected to 2D plane) ---
+  drawTrueShape(preset.points);
+
+  document.getElementById('cutShapeName').textContent = '切断面の本当の形: ' + preset.shape;
+  document.getElementById('cubeExplain').textContent = preset.desc;
+}
+
+function drawTrueShape(points3D) {
+  const W = faceCanvas.width, H = faceCanvas.height;
+  faceCtx.clearRect(0, 0, W, H);
+  faceCtx.fillStyle = '#fff'; faceCtx.fillRect(0, 0, W, H);
+
+  if (points3D.length < 3) return;
+  // Build local 2D basis on the plane
+  const p0 = points3D[0];
+  const v1 = [points3D[1][0]-p0[0], points3D[1][1]-p0[1], points3D[1][2]-p0[2]];
+  const v2 = [points3D[2][0]-p0[0], points3D[2][1]-p0[1], points3D[2][2]-p0[2]];
+  // normal = v1 x v2
+  const n = [
+    v1[1]*v2[2] - v1[2]*v2[1],
+    v1[2]*v2[0] - v1[0]*v2[2],
+    v1[0]*v2[1] - v1[1]*v2[0]
+  ];
+  // u = v1 normalized
+  const v1len = Math.hypot(v1[0], v1[1], v1[2]);
+  const u = [v1[0]/v1len, v1[1]/v1len, v1[2]/v1len];
+  // w = n x u normalized
+  const nx = n[0], ny = n[1], nz = n[2];
+  const wRaw = [ny*u[2]-nz*u[1], nz*u[0]-nx*u[2], nx*u[1]-ny*u[0]];
+  const wlen = Math.hypot(wRaw[0], wRaw[1], wRaw[2]);
+  const w = [wRaw[0]/wlen, wRaw[1]/wlen, wRaw[2]/wlen];
+
+  // Project each 3D vertex to (a, b)
+  const pts2D = points3D.map(p => {
+    const dx = p[0]-p0[0], dy = p[1]-p0[1], dz = p[2]-p0[2];
+    const a = dx*u[0] + dy*u[1] + dz*u[2];
+    const b = dx*w[0] + dy*w[1] + dz*w[2];
+    return [a, b];
+  });
+  // Center and scale
+  const xs = pts2D.map(p => p[0]), ys = pts2D.map(p => p[1]);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const span = Math.max(maxX - minX, maxY - minY);
+  const scale = (Math.min(W, H) - 80) / span;
+
+  faceCtx.fillStyle = 'rgba(217,119,87,0.35)';
+  faceCtx.strokeStyle = '#D97757'; faceCtx.lineWidth = 2.5;
+  faceCtx.beginPath();
+  pts2D.forEach((p, i) => {
+    const sx = W/2 + (p[0]-cx) * scale;
+    const sy = H/2 - (p[1]-cy) * scale;
+    if (i === 0) faceCtx.moveTo(sx, sy);
+    else faceCtx.lineTo(sx, sy);
+  });
+  faceCtx.closePath(); faceCtx.fill(); faceCtx.stroke();
+
+  faceCtx.fillStyle = '#D97757';
+  pts2D.forEach((p, i) => {
+    const sx = W/2 + (p[0]-cx) * scale;
+    const sy = H/2 - (p[1]-cy) * scale;
+    faceCtx.beginPath(); faceCtx.arc(sx, sy, 5, 0, Math.PI*2); faceCtx.fill();
+    faceCtx.fillStyle = '#333'; faceCtx.font = 'bold 13px system-ui'; faceCtx.textAlign = 'center';
+    faceCtx.fillText(['P','Q','R','S','T','U','V'][i], sx, sy - 10);
+    faceCtx.fillStyle = '#D97757';
+  });
+}
+
+function buildCubePresetGrid() {
+  const grid = document.getElementById('cubePresetGrid');
+  grid.innerHTML = CUBE_PRESETS.map((p, i) =>
+    '<button class="' + (i === currentCubePreset ? 'active' : '') + '" onclick="selectCubePreset(' + i + ')">' + p.name + '</button>'
+  ).join('');
+}
+
+function selectCubePreset(idx) {
+  currentCubePreset = idx;
+  buildCubePresetGrid();
+  drawCube();
+}
+
+// ==================== Tab 2: Study Planner (v2) ====================
+function buildSubjectCards() {
+  const holder = document.getElementById('subjectCardsHolder');
+  const state = loadState();
+  const saved = (state.plan && state.plan.subjectData) || {};
+
+  holder.innerHTML = Object.keys(SUBJ_INFO).map(s => {
+    const info = SUBJ_INFO[s];
+    const data = saved[s] || { enabled: (s !== 'english'), texts: [] };
+    return '<div class="subject-card">' +
+      '<div class="subject-header">' +
+      '<h4><label><input type="checkbox" class="subj-enable" data-subj="' + s + '" ' + (data.enabled ? 'checked' : '') + '> ' + info.name + '</label></h4>' +
+      '<button class="add-unit-btn" onclick="addTextBlock(\'' + s + '\')">+ テキスト追加</button>' +
+      '</div>' +
+      '<div id="textBlocks_' + s + '"></div>' +
+      '</div>';
+  }).join('');
+
+  Object.keys(SUBJ_INFO).forEach(s => {
+    const data = saved[s];
+    if (data && data.texts && data.texts.length > 0) {
+      data.texts.forEach(t => addTextBlock(s, t));
     }
   });
 }
 
-// ==================== Tab 4: Quiz ====================
-const answers = { q1: 'b', q2: 'b', q3: 'c', q4: 'c', q5: 'c' };
+let _textBlockCounter = 0;
 
-function checkAnswers() {
+function addTextBlock(subj, seed) {
+  const container = document.getElementById('textBlocks_' + subj);
+  if (!container) return;
+  _textBlockCounter++;
+  const id = 'tb_' + subj + '_' + _textBlockCounter;
+  const div = document.createElement('div');
+  div.className = 'subject-card';
+  div.style.background = '#fff';
+  div.style.marginBottom = '6px';
+  div.dataset.subj = subj;
+  div.dataset.blockId = id;
+
+  const name = seed ? seed.name : '';
+  const totalPages = seed ? seed.totalPages : '';
+  const units = seed && seed.units ? seed.units : [];
+
+  div.innerHTML =
+    '<div class="mini-form-grid">' +
+      '<input type="text" class="tb-name" placeholder="テキスト名（例: 予習シリーズ算数5年）" value="' + escapeHtml(name) + '">' +
+      '<input type="number" class="tb-total" placeholder="総ページ" min="1" value="' + (totalPages || '') + '">' +
+      '<button class="remove-btn" onclick="this.closest(\'.subject-card\').remove()">×</button>' +
+    '</div>' +
+    '<div class="tb-units"></div>' +
+    '<button class="add-unit-btn" onclick="addUnitRow(this.previousElementSibling)">+ 単元追加</button>';
+  container.appendChild(div);
+
+  const unitsWrap = div.querySelector('.tb-units');
+  if (units.length) {
+    units.forEach(u => addUnitRow(unitsWrap, u));
+  } else {
+    addUnitRow(unitsWrap);
+  }
+}
+
+function addUnitRow(wrap, seed) {
+  const row = document.createElement('div');
+  row.className = 'unit-row';
+  row.innerHTML =
+    '<input type="text" class="u-name" placeholder="単元名（例: 比と比の値）" value="' + (seed ? escapeHtml(seed.name) : '') + '">' +
+    '<input type="number" class="u-pages unit-pages" placeholder="ページ数" min="1" value="' + (seed ? seed.pages : '') + '">' +
+    '<button class="remove-btn" onclick="this.closest(\'.unit-row\').remove()">×</button>';
+  wrap.appendChild(row);
+}
+
+function collectPlanForm() {
+  const plan = {
+    name: document.getElementById('studentName').value || 'お子さん',
+    grade: document.getElementById('studentGrade').value,
+    startDate: document.getElementById('planStartDate').value,
+    endDate: document.getElementById('planEndDate').value,
+    school: document.getElementById('targetSchool').value,
+    weekdayHours: {},
+    subjectData: {}
+  };
+  for (let d = 0; d < 7; d++) {
+    plan.weekdayHours[d] = parseFloat(document.getElementById('wh_' + d).value) || 0;
+  }
+  document.querySelectorAll('.subj-enable').forEach(cb => {
+    const s = cb.dataset.subj;
+    plan.subjectData[s] = { enabled: cb.checked, texts: [] };
+  });
+  document.querySelectorAll('#subjectCardsHolder .subject-card[data-block-id]').forEach(div => {
+    const s = div.dataset.subj;
+    if (!plan.subjectData[s]) plan.subjectData[s] = { enabled: true, texts: [] };
+    const tb = {
+      name: div.querySelector('.tb-name').value,
+      totalPages: parseInt(div.querySelector('.tb-total').value) || 0,
+      units: []
+    };
+    div.querySelectorAll('.unit-row').forEach(ur => {
+      const name = ur.querySelector('.u-name').value;
+      const pages = parseInt(ur.querySelector('.u-pages').value) || 0;
+      if (name || pages) tb.units.push({ name, pages });
+    });
+    if (tb.name || tb.totalPages || tb.units.length) plan.subjectData[s].texts.push(tb);
+  });
+  return plan;
+}
+
+function generatePlan() {
+  const plan = collectPlanForm();
+  if (!plan.startDate || !plan.endDate) { alert('開始日と終了日を入力してください'); return; }
+  if (new Date(plan.startDate) >= new Date(plan.endDate)) { alert('開始日は終了日より前にしてください'); return; }
+  const anyEnabled = Object.values(plan.subjectData).some(d => d.enabled);
+  if (!anyEnabled) { alert('科目を1つ以上選択してください'); return; }
+  plan.created = new Date().toISOString();
+  const state = loadState();
+  state.plan = plan;
+  saveState(state);
+  renderPlan(plan);
+}
+
+function renderPlan(plan) {
+  document.getElementById('plannerForm').style.display = 'none';
+  document.getElementById('generatedPlan').classList.add('visible');
+
+  const end = new Date(plan.endDate);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const diff = Math.max(0, Math.ceil((end - today) / (1000*60*60*24)));
+  document.getElementById('countdownDays').textContent = diff;
+  document.getElementById('countdownText').textContent = diff;
+  document.getElementById('studentNameDisplay').textContent = plan.name;
+  document.getElementById('targetSchoolDisplay').textContent = plan.school ? plan.school + ' ' : '';
+
+  const schedule = computeSchedule(plan);
+  buildSubjectPaceSummary(plan, schedule);
+  buildDailyTasksV2(plan, schedule);
+  buildTasksGrouped(schedule);
+  buildStudyTips(plan);
+}
+
+function computeSchedule(plan) {
+  // Returns { [dateStr]: [ { subj, text, unit, pagesFrom, pagesTo } ] }
+  const start = new Date(plan.startDate); start.setHours(0,0,0,0);
+  const end = new Date(plan.endDate); end.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Enumerate study days from today or start (whichever later) through end
+  const begin = start > today ? start : today;
+  const days = [];
+  for (let d = new Date(begin); d <= end; d = new Date(d.getTime() + 86400000)) {
+    const dow = d.getDay();
+    const hours = plan.weekdayHours[dow] || 0;
+    if (hours > 0) days.push({ date: new Date(d), hours, dow });
+  }
+
+  const totalHours = days.reduce((s, d) => s + d.hours, 0);
+  if (totalHours <= 0) return {};
+
+  // For each (subj, text, unit), total pages = unit.pages
+  // Estimate hours per page: 0.15h (~9min) base
+  const HOURS_PER_PAGE = 0.18;
+
+  // Build unit pool per subject
+  const subjPool = {};
+  Object.keys(plan.subjectData).forEach(s => {
+    const d = plan.subjectData[s];
+    if (!d.enabled) return;
+    subjPool[s] = [];
+    (d.texts || []).forEach(t => {
+      (t.units || []).forEach(u => {
+        if (u.pages > 0) subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: u.name || '単元', pages: u.pages });
+      });
+      // If text has totalPages but no units, treat whole text as one unit
+      if ((!t.units || t.units.filter(u => u.pages > 0).length === 0) && t.totalPages > 0) {
+        subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: '全範囲', pages: t.totalPages });
+      }
+    });
+  });
+
+  // Subject total hours (sum pages * rate)
+  const subjHours = {};
+  let grandTotal = 0;
+  Object.keys(subjPool).forEach(s => {
+    const h = subjPool[s].reduce((sum, u) => sum + u.pages * HOURS_PER_PAGE, 0);
+    subjHours[s] = h;
+    grandTotal += h;
+  });
+
+  // Fallback: if no units entered, distribute evenly across enabled subjects
+  const enabled = Object.keys(plan.subjectData).filter(s => plan.subjectData[s].enabled);
+  if (grandTotal <= 0 && enabled.length > 0) {
+    enabled.forEach(s => { subjHours[s] = totalHours / enabled.length; subjPool[s] = subjPool[s] || [{ text: SUBJ_INFO[s].name, unit: '総合演習', pages: Math.ceil((totalHours / enabled.length) / HOURS_PER_PAGE) }]; });
+    grandTotal = totalHours;
+  }
+
+  // Scale: if student time < required, warn in tips; if > required, we still fit by stretching slots
+  const scale = grandTotal > 0 ? Math.min(1, totalHours / grandTotal) : 1;
+
+  // Build a flat queue per subject of "page units" of size 2 pages (so tasks are bite-sized)
+  const PAGES_PER_TASK = 2;
+  const queues = {};
+  Object.keys(subjPool).forEach(s => {
+    queues[s] = [];
+    subjPool[s].forEach(u => {
+      let remaining = u.pages;
+      let pageStart = 1;
+      while (remaining > 0) {
+        const chunk = Math.min(PAGES_PER_TASK, remaining);
+        queues[s].push({ subj: s, text: u.text, unit: u.unit, pagesFrom: pageStart, pagesTo: pageStart + chunk - 1, hours: chunk * HOURS_PER_PAGE });
+        pageStart += chunk;
+        remaining -= chunk;
+      }
+    });
+  });
+
+  // Carry-forward budgeting: each subject accumulates a small daily budget
+  // based on its share of the grand total, spread across all study days.
+  const avgDailyHours = totalHours / (days.length || 1);
+  const subjDaily = {};
+  Object.keys(queues).forEach(s => {
+    subjDaily[s] = days.length > 0 ? subjHours[s] / days.length : 0;
+  });
+  const carry = {};
+  Object.keys(queues).forEach(s => carry[s] = 0);
+
+  const schedule = {};
+  days.forEach((dayInfo, dayIdx) => {
+    const key = isoDate(dayInfo.date);
+    schedule[key] = [];
+    const avail = dayInfo.hours;
+    const dayRatio = avgDailyHours > 0 ? avail / avgDailyHours : 1;
+    // Accumulate budget per subject
+    Object.keys(queues).forEach(s => {
+      carry[s] += subjDaily[s] * dayRatio;
+    });
+
+    let usedH = 0;
+    // Order subjects by accumulated budget (higher first)
+    const sortSubjects = () => Object.keys(queues)
+      .filter(s => queues[s].length > 0)
+      .sort((a, b) => carry[b] - carry[a]);
+
+    let safety = 0;
+    while (safety++ < 50) {
+      const candidates = sortSubjects();
+      if (candidates.length === 0) break;
+      const s = candidates[0];
+      const next = queues[s][0];
+      if (!next) break;
+      // Stop if: budget not enough OR day is full
+      if (carry[s] < next.hours * 0.9) break;
+      if (usedH + next.hours > avail + 0.15) break;
+      queues[s].shift();
+      schedule[key].push(next);
+      carry[s] -= next.hours;
+      usedH += next.hours;
+    }
+  });
+
+  // Any leftover tasks (if time ran out) — append to last day
+  const remainingTasks = [];
+  Object.keys(queues).forEach(s => remainingTasks.push(...queues[s]));
+  if (remainingTasks.length > 0 && days.length > 0) {
+    const lastKey = isoDate(days[days.length - 1].date);
+    schedule[lastKey] = schedule[lastKey].concat(remainingTasks);
+  }
+
+  return schedule;
+}
+
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + day;
+}
+
+function buildSubjectPaceSummary(plan, schedule) {
+  const el = document.getElementById('subjectPaceSummary');
+  const perSubj = {};
+  Object.values(schedule).forEach(list => {
+    list.forEach(t => {
+      if (!perSubj[t.subj]) perSubj[t.subj] = { pages: 0, hours: 0, texts: new Set() };
+      perSubj[t.subj].pages += (t.pagesTo - t.pagesFrom + 1);
+      perSubj[t.subj].hours += t.hours;
+      perSubj[t.subj].texts.add(t.text);
+    });
+  });
+  const totalDays = Object.keys(schedule).length || 1;
+  el.innerHTML = Object.keys(SUBJ_INFO).map(s => {
+    const info = SUBJ_INFO[s];
+    const d = perSubj[s];
+    if (!d) return '';
+    const avgPages = (d.pages / totalDays).toFixed(1);
+    return '<div><span class="subject-tag ' + info.tag + '">' + info.short + '</span> <strong>' + info.name + '</strong>: ' +
+      d.pages + 'ページ / 約' + d.hours.toFixed(1) + '時間（1日あたり ' + avgPages + 'ページ）</div>';
+  }).filter(x=>x).join('');
+  if (!el.innerHTML) el.innerHTML = '<div style="color:#888">ページ数が未入力のため、日別タスクは基本的な内容で構成されます</div>';
+}
+
+function buildDailyTasksV2(plan, schedule) {
+  const ul = document.getElementById('dailyTasks');
+  const todayKey = isoDate(new Date());
+  const tasks = schedule[todayKey] || [];
+  if (tasks.length === 0) {
+    ul.innerHTML = '<li style="color:#888">今日の学習予定はありません（休息日 or 範囲外）</li>';
+    return;
+  }
+  const state = loadState();
+  const doneMap = (state.plan && state.plan.done && state.plan.done[todayKey]) || {};
+  ul.innerHTML = tasks.map((t, i) => {
+    const id = 'dt_' + i;
+    const info = SUBJ_INFO[t.subj];
+    const done = !!doneMap[i];
+    const pages = t.pagesFrom === t.pagesTo ? ('p.' + t.pagesFrom) : ('p.' + t.pagesFrom + '-' + t.pagesTo);
+    return '<li class="' + (done ? 'checked' : '') + '">' +
+      '<input type="checkbox" id="' + id + '" ' + (done ? 'checked' : '') + ' onchange="markTaskDone(\'' + todayKey + '\',' + i + ',this.checked)">' +
+      '<label for="' + id + '"><span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + escapeHtml(t.text) + ' / ' + escapeHtml(t.unit) + ' <strong>' + pages + '</strong> <span style="color:#888;font-size:0.78rem">(~' + Math.round(t.hours*60) + '分)</span></label>' +
+      '</li>';
+  }).join('');
+}
+
+function markTaskDone(dateKey, idx, done) {
+  const state = loadState();
+  if (!state.plan.done) state.plan.done = {};
+  if (!state.plan.done[dateKey]) state.plan.done[dateKey] = {};
+  state.plan.done[dateKey][idx] = done;
+  saveState(state);
+  const li = document.querySelectorAll('#dailyTasks li')[idx];
+  if (li) li.classList.toggle('checked', done);
+}
+
+function buildTasksGrouped(schedule) {
+  const holder = document.getElementById('dailyTasksGrouped');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const limit = new Date(today.getTime() + 14 * 86400000);
+  const keys = Object.keys(schedule).filter(k => {
+    const d = new Date(k);
+    return d >= today && d <= limit;
+  }).sort();
+  if (keys.length === 0) {
+    holder.innerHTML = '<div style="color:#888">直近の予定はありません</div>';
+    return;
+  }
+  const dowJP = ['日','月','火','水','木','金','土'];
+  holder.innerHTML = keys.map(k => {
+    const tasks = schedule[k] || [];
+    const d = new Date(k);
+    const totalH = tasks.reduce((s,t)=>s+t.hours,0);
+    const dayLabel = (d.getMonth()+1) + '/' + d.getDate() + '（' + dowJP[d.getDay()] + '）';
+    return '<div class="daily-group">' +
+      '<div class="date-head">' + dayLabel + ' <span class="hours-badge">合計 ' + totalH.toFixed(1) + 'h</span></div>' +
+      '<ul>' + tasks.map(t => {
+        const info = SUBJ_INFO[t.subj];
+        const pages = t.pagesFrom === t.pagesTo ? ('p.' + t.pagesFrom) : ('p.' + t.pagesFrom + '-' + t.pagesTo);
+        return '<li><span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + escapeHtml(t.text) + ' <span style="color:#666">' + escapeHtml(t.unit) + '</span> <strong>' + pages + '</strong></li>';
+      }).join('') + '</ul></div>';
+  }).join('');
+}
+
+function buildStudyTips(plan) {
+  const tips = [];
+  const daysLeft = Math.ceil((new Date(plan.endDate) - new Date()) / (1000*60*60*24));
+  const weeklyHours = Object.values(plan.weekdayHours).reduce((a,b)=>a+b,0);
+
+  if (daysLeft > 180) tips.push('まだ時間に余裕があります。基礎固めを重点的に');
+  else if (daysLeft > 90) tips.push('基礎と応用をバランスよく。模試を受けて弱点を可視化しましょう');
+  else if (daysLeft > 30) tips.push('過去問演習を中心に。時間を計って本番を意識');
+  else tips.push('直前期は体調管理も重要。睡眠時間を確保');
+
+  tips.push('週合計 ' + weeklyHours + ' 時間のペース。無理のない設計か定期的に見直しを');
+
+  Object.keys(plan.subjectData).forEach(s => {
+    const d = plan.subjectData[s];
+    if (!d.enabled) return;
+    const hasUnits = d.texts.some(t => t.units && t.units.some(u => u.pages > 0));
+    if (!hasUnits) tips.push(SUBJ_INFO[s].name + ': テキスト・単元のページ数を入力すると、より正確な日別計画が立てられます');
+  });
+
+  document.getElementById('studyTips').innerHTML = tips.map(t => '<li>-- ' + escapeHtml(t) + '</li>').join('');
+}
+
+function editPlan() {
+  document.getElementById('plannerForm').style.display = 'block';
+  document.getElementById('generatedPlan').classList.remove('visible');
+}
+function clearPlan() {
+  if (!confirm('プランを削除しますか？')) return;
+  const state = loadState();
+  delete state.plan;
+  saveState(state);
+  document.getElementById('plannerForm').style.display = 'block';
+  document.getElementById('generatedPlan').classList.remove('visible');
+}
+
+// ==================== Tab 3: Analysis (v2) ====================
+// State: state.templates = [ { id, name, maxScore, subjects: {subjKey: { units: [{name, maxScore, problems:[{name, maxScore}]}] }}, instances: [ {id, date, avg: {subjKey: avgScore}, hensachi: {subjKey}, scores: { subjKey: { units: { unitName: { problems: { problemName: {avg, student} }, unitAvg, unitStudent } }, total: num } } } ] } ]
+
+let currentTemplateId = null;
+let currentInstanceIdx = 0;
+
+function getTemplates() {
+  const state = loadState();
+  return state.templates || [];
+}
+function saveTemplates(list) {
+  const state = loadState();
+  state.templates = list;
+  saveState(state);
+}
+function getCurrentTemplate() {
+  return getTemplates().find(t => t.id === currentTemplateId);
+}
+
+function refreshAnalysis() {
+  populateTemplateSelector();
+  if (!currentTemplateId) {
+    const list = getTemplates();
+    if (list.length > 0) {
+      currentTemplateId = list[0].id;
+      document.getElementById('testTemplateSelect').value = currentTemplateId;
+    }
+  }
+  onTemplateChange(true);
+}
+
+function populateTemplateSelector() {
+  const sel = document.getElementById('testTemplateSelect');
+  const list = getTemplates();
+  sel.innerHTML = '<option value="">（新しいテンプレートを作る）</option>' +
+    list.map(t => '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>').join('');
+  if (currentTemplateId) sel.value = currentTemplateId;
+}
+
+function onTemplateChange(fromRefresh) {
+  const sel = document.getElementById('testTemplateSelect');
+  const val = sel.value;
+  if (!val) {
+    currentTemplateId = null;
+    document.getElementById('templateEditor').style.display = 'none';
+    document.getElementById('testEntryCard').style.display = 'none';
+    document.getElementById('deleteTemplateBtn').style.display = 'none';
+    document.getElementById('analysisSection').classList.add('hidden');
+    document.getElementById('noDataMessage').classList.remove('hidden');
+    return;
+  }
+  currentTemplateId = val;
+  const tpl = getCurrentTemplate();
+  if (!tpl) return;
+  renderTemplateEditor(tpl);
+  document.getElementById('testEntryCard').style.display = 'block';
+  document.getElementById('deleteTemplateBtn').style.display = 'inline-block';
+  renderInstanceBar();
+  renderInstanceEditor();
+  refreshAnalysisCharts();
+}
+
+function newTemplate() {
+  currentTemplateId = null;
+  document.getElementById('testTemplateSelect').value = '';
+  document.getElementById('templateEditor').style.display = 'block';
+  document.getElementById('templateName').value = '';
+  document.getElementById('templateMaxScore').value = '100';
+  document.querySelectorAll('#templateSubjects input').forEach(cb => {
+    cb.checked = ['math','japanese','science','social'].includes(cb.value);
+    cb.onchange = renderTemplateUnitsHolder;
+  });
+  renderTemplateUnitsHolder();
+  document.getElementById('testEntryCard').style.display = 'none';
+  document.getElementById('deleteTemplateBtn').style.display = 'none';
+}
+
+function renderTemplateEditor(tpl) {
+  document.getElementById('templateEditor').style.display = 'block';
+  document.getElementById('templateName').value = tpl.name || '';
+  document.getElementById('templateMaxScore').value = tpl.maxScore || 100;
+  document.querySelectorAll('#templateSubjects input').forEach(cb => {
+    cb.checked = !!tpl.subjects[cb.value];
+    cb.onchange = renderTemplateUnitsHolder;
+  });
+  renderTemplateUnitsHolder(tpl);
+}
+
+function renderTemplateUnitsHolder(tpl) {
+  const holder = document.getElementById('templateUnitsHolder');
+  const enabled = Array.from(document.querySelectorAll('#templateSubjects input:checked')).map(c => c.value);
+  const cur = tpl && tpl.subjects ? tpl.subjects : {};
+  holder.innerHTML = enabled.map(s => {
+    const info = SUBJ_INFO[s];
+    const sData = cur[s] || { units: [] };
+    return '<div class="test-template-item">' +
+      '<div class="template-header"><h4>' + info.name + ' の単元・大問</h4>' +
+      '<button class="add-unit-btn" onclick="addTplUnit(\'' + s + '\')">+ 単元追加</button></div>' +
+      '<div id="tplUnits_' + s + '"></div>' +
+      '</div>';
+  }).join('');
+  enabled.forEach(s => {
+    const sData = cur[s] || { units: [] };
+    const units = sData.units || [];
+    if (units.length === 0) addTplUnit(s);
+    else units.forEach(u => addTplUnit(s, u));
+  });
+}
+
+function addTplUnit(subj, seed) {
+  const wrap = document.getElementById('tplUnits_' + subj);
+  if (!wrap) return;
+  const rowId = 'tplu_' + subj + '_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+  const row = document.createElement('div');
+  row.style.marginBottom = '8px';
+  row.style.paddingBottom = '6px';
+  row.style.borderBottom = '1px dashed #ddd';
+  row.dataset.rowId = rowId;
+  const uName = seed ? seed.name : '';
+  const uMax = seed ? seed.maxScore : '';
+  row.innerHTML =
+    '<div class="unit-definer">' +
+      '<input class="u-name" type="text" placeholder="単元名（例: 場合の数）" value="' + escapeHtml(uName) + '">' +
+      '<input class="u-max" type="number" placeholder="配点" min="0" value="' + (uMax || '') + '">' +
+      '<button class="add-unit-btn" type="button" onclick="addTplProblem(\'' + rowId + '\')">+ 大問追加</button>' +
+      '<button class="remove-btn" type="button" onclick="this.closest(\'div[data-row-id]\').remove()">×</button>' +
+    '</div>' +
+    '<div class="u-problems" style="margin-left:10px"></div>';
+  wrap.appendChild(row);
+  const probWrap = row.querySelector('.u-problems');
+  if (seed && seed.problems && seed.problems.length) {
+    seed.problems.forEach(p => addTplProblem(rowId, p));
+  }
+}
+
+function addTplProblem(rowId, seed) {
+  const row = document.querySelector('div[data-row-id="' + rowId + '"]');
+  if (!row) return;
+  const wrap = row.querySelector('.u-problems');
+  const pName = seed ? seed.name : '';
+  const pMax = seed ? seed.maxScore : '';
+  const div = document.createElement('div');
+  div.style.display = 'grid';
+  div.style.gridTemplateColumns = '1fr 80px auto';
+  div.style.gap = '4px';
+  div.style.marginBottom = '3px';
+  div.innerHTML =
+    '<input type="text" class="p-name" placeholder="大問名（例: 大問1 速さ）" style="padding:4px 6px;border:1px solid #ddd;border-radius:4px;font-size:0.78rem;font-family:inherit" value="' + escapeHtml(pName) + '">' +
+    '<input type="number" class="p-max" placeholder="配点" min="0" style="padding:4px 6px;border:1px solid #ddd;border-radius:4px;font-size:0.78rem;font-family:inherit;text-align:center" value="' + (pMax || '') + '">' +
+    '<button class="remove-btn" type="button" onclick="this.parentNode.remove()">×</button>';
+  wrap.appendChild(div);
+}
+
+function saveTemplate() {
+  const name = document.getElementById('templateName').value.trim();
+  if (!name) { alert('テンプレート名を入れてください'); return; }
+  const maxScore = parseInt(document.getElementById('templateMaxScore').value) || 100;
+  const subjects = {};
+  const enabled = Array.from(document.querySelectorAll('#templateSubjects input:checked')).map(c => c.value);
+  enabled.forEach(s => {
+    const units = [];
+    document.querySelectorAll('#tplUnits_' + s + ' div[data-row-id]').forEach(row => {
+      const uName = row.querySelector('.u-name').value.trim();
+      const uMax = parseInt(row.querySelector('.u-max').value) || 0;
+      if (!uName && uMax === 0) return;
+      const problems = [];
+      row.querySelectorAll('.u-problems > div').forEach(pdiv => {
+        const pn = pdiv.querySelector('.p-name').value.trim();
+        const pm = parseInt(pdiv.querySelector('.p-max').value) || 0;
+        if (pn || pm) problems.push({ name: pn, maxScore: pm });
+      });
+      units.push({ name: uName, maxScore: uMax, problems });
+    });
+    subjects[s] = { units };
+  });
+
+  const list = getTemplates();
+  let tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) {
+    tpl = { id: 'tpl_' + Date.now(), instances: [] };
+    list.push(tpl);
+    currentTemplateId = tpl.id;
+  }
+  tpl.name = name;
+  tpl.maxScore = maxScore;
+  tpl.subjects = subjects;
+  // Prune instances: remove subjects no longer in template
+  (tpl.instances || []).forEach(inst => {
+    Object.keys(inst.scores || {}).forEach(s => { if (!tpl.subjects[s]) delete inst.scores[s]; });
+  });
+  saveTemplates(list);
+  alert('テンプレートを保存しました');
+  populateTemplateSelector();
+  document.getElementById('testTemplateSelect').value = currentTemplateId;
+  onTemplateChange();
+}
+
+function deleteTemplate() {
+  if (!confirm('このテンプレートと、中のすべてのテスト結果を削除します。よろしいですか？')) return;
+  const list = getTemplates().filter(t => t.id !== currentTemplateId);
+  saveTemplates(list);
+  currentTemplateId = null;
+  currentInstanceIdx = 0;
+  refreshAnalysis();
+}
+
+function renderInstanceBar() {
+  const tpl = getCurrentTemplate();
+  const bar = document.getElementById('testInstanceBar');
+  const n = (tpl.instances || []).length;
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    html += '<button class="test-tab-btn ' + (i === currentInstanceIdx ? 'active' : '') + '" onclick="selectInstance(' + i + ')">第' + (i+1) + '回 ' + (tpl.instances[i].date || '') + '</button>';
+  }
+  if (n < 10) {
+    html += '<button class="test-tab-btn" onclick="addInstance()" style="border-style:dashed">+ 新しい回</button>';
+  }
+  bar.innerHTML = html;
+}
+
+function addInstance() {
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) return;
+  if (!tpl.instances) tpl.instances = [];
+  if (tpl.instances.length >= 10) { alert('最大10回までです'); return; }
+  const newInst = { id: 'inst_' + Date.now(), date: isoDate(new Date()), scores: {} };
+  Object.keys(tpl.subjects).forEach(s => {
+    newInst.scores[s] = { units: {} };
+    (tpl.subjects[s].units || []).forEach(u => {
+      newInst.scores[s].units[u.name] = { unitAvg: null, unitStudent: null, problems: {} };
+      (u.problems || []).forEach(p => {
+        newInst.scores[s].units[u.name].problems[p.name] = { avg: null, student: null };
+      });
+    });
+  });
+  tpl.instances.push(newInst);
+  saveTemplates(list);
+  currentInstanceIdx = tpl.instances.length - 1;
+  renderInstanceBar();
+  renderInstanceEditor();
+}
+
+function selectInstance(idx) {
+  currentInstanceIdx = idx;
+  renderInstanceBar();
+  renderInstanceEditor();
+}
+
+function renderInstanceEditor() {
+  const tpl = getCurrentTemplate();
+  const editor = document.getElementById('testInstanceEditor');
+  if (!tpl.instances || tpl.instances.length === 0) {
+    editor.innerHTML = '<div style="color:#888;padding:10px">「+ 新しい回」を押して1回目の結果を入力してください</div>';
+    return;
+  }
+  const inst = tpl.instances[currentInstanceIdx];
+  if (!inst) { editor.innerHTML = ''; return; }
+
+  let html = '<div class="form-row mb-12">' +
+    '<div class="form-group"><label>テスト実施日</label><input type="date" id="instDate" value="' + (inst.date || '') + '"></div>' +
+    '<div class="form-group"><label>　</label><button class="btn btn-sm btn-danger" onclick="deleteInstance()">この回を削除</button></div>' +
+    '</div>';
+
+  Object.keys(tpl.subjects).forEach(s => {
+    const info = SUBJ_INFO[s];
+    const subjData = tpl.subjects[s];
+    html += '<div class="test-template-item">' +
+      '<div class="template-header"><h4>' +
+        '<span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + info.name +
+      '</h4>' +
+      '<span style="font-size:0.8rem;color:#888">満点 ' + tpl.maxScore + '点</span>' +
+      '</div>';
+    // Subject-level total score + hensachi
+    html += '<div class="score-entry-grid" style="background:#f8f9fc;padding:4px 8px;border-radius:4px;margin-bottom:6px">' +
+      '<div><strong>科目合計</strong></div>' +
+      '<input type="number" class="inst-subj-student" data-subj="' + s + '" placeholder="生徒の点数" min="0" max="' + tpl.maxScore + '" value="' + ((inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : '') + '">' +
+      '<input type="number" class="inst-subj-hensachi" data-subj="' + s + '" placeholder="偏差値" min="20" max="80" step="0.1" value="' + ((inst.scores[s] && inst.scores[s].hensachi != null) ? inst.scores[s].hensachi : '') + '">' +
+      '</div>' +
+      '<div style="font-size:0.72rem;color:#888;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;padding:0 8px 4px">' +
+      '<div>単元・大問</div><div style="text-align:center">平均点</div><div style="text-align:center">生徒の点数</div>' +
+      '</div>';
+    (subjData.units || []).forEach(u => {
+      const uScore = (inst.scores[s] && inst.scores[s].units[u.name]) || { problems: {} };
+      html += '<div class="score-entry-grid" style="background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #eee;margin-bottom:2px">' +
+        '<div><strong>' + escapeHtml(u.name) + '</strong>' + (u.maxScore ? ' <span style="color:#888;font-size:0.72rem">(配点' + u.maxScore + ')</span>' : '') + '</div>' +
+        '<input type="number" class="inst-unit-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="平均" min="0" value="' + (uScore.unitAvg != null ? uScore.unitAvg : '') + '">' +
+        '<input type="number" class="inst-unit-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="生徒" min="0" value="' + (uScore.unitStudent != null ? uScore.unitStudent : '') + '">' +
+        '</div>';
+      (u.problems || []).forEach(p => {
+        const pScore = (uScore.problems || {})[p.name] || {};
+        html += '<div class="score-entry-grid" style="padding-left:18px">' +
+          '<div style="font-size:0.8rem;color:#666">└ ' + escapeHtml(p.name) + (p.maxScore ? ' <span style="color:#aaa">(' + p.maxScore + ')</span>' : '') + '</div>' +
+          '<input type="number" class="inst-prob-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="平均" min="0" value="' + (pScore.avg != null ? pScore.avg : '') + '">' +
+          '<input type="number" class="inst-prob-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="生徒" min="0" value="' + (pScore.student != null ? pScore.student : '') + '">' +
+          '</div>';
+      });
+    });
+    html += '</div>';
+  });
+
+  editor.innerHTML = html;
+}
+
+function saveCurrentInstance() {
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl || !tpl.instances || tpl.instances.length === 0) { alert('「+ 新しい回」を押してから入力してください'); return; }
+  const inst = tpl.instances[currentInstanceIdx];
+  inst.date = document.getElementById('instDate').value || isoDate(new Date());
+
+  Object.keys(tpl.subjects).forEach(s => {
+    if (!inst.scores[s]) inst.scores[s] = { units: {} };
+    const totalInput = document.querySelector('.inst-subj-student[data-subj="' + s + '"]');
+    const hensachiInput = document.querySelector('.inst-subj-hensachi[data-subj="' + s + '"]');
+    inst.scores[s].total = totalInput && totalInput.value !== '' ? parseFloat(totalInput.value) : null;
+    inst.scores[s].hensachi = hensachiInput && hensachiInput.value !== '' ? parseFloat(hensachiInput.value) : null;
+
+    (tpl.subjects[s].units || []).forEach(u => {
+      if (!inst.scores[s].units[u.name]) inst.scores[s].units[u.name] = { problems: {} };
+      const avgEl = document.querySelector('.inst-unit-avg[data-subj="' + s + '"][data-unit="' + u.name + '"]');
+      const stuEl = document.querySelector('.inst-unit-student[data-subj="' + s + '"][data-unit="' + u.name + '"]');
+      inst.scores[s].units[u.name].unitAvg = avgEl && avgEl.value !== '' ? parseFloat(avgEl.value) : null;
+      inst.scores[s].units[u.name].unitStudent = stuEl && stuEl.value !== '' ? parseFloat(stuEl.value) : null;
+      (u.problems || []).forEach(p => {
+        if (!inst.scores[s].units[u.name].problems) inst.scores[s].units[u.name].problems = {};
+        if (!inst.scores[s].units[u.name].problems[p.name]) inst.scores[s].units[u.name].problems[p.name] = {};
+        const pa = document.querySelector('.inst-prob-avg[data-subj="' + s + '"][data-unit="' + u.name + '"][data-prob="' + p.name + '"]');
+        const ps = document.querySelector('.inst-prob-student[data-subj="' + s + '"][data-unit="' + u.name + '"][data-prob="' + p.name + '"]');
+        inst.scores[s].units[u.name].problems[p.name].avg = pa && pa.value !== '' ? parseFloat(pa.value) : null;
+        inst.scores[s].units[u.name].problems[p.name].student = ps && ps.value !== '' ? parseFloat(ps.value) : null;
+      });
+    });
+  });
+
+  saveTemplates(list);
+  alert('この回の結果を保存しました');
+  renderInstanceBar();
+  refreshAnalysisCharts();
+}
+
+function deleteInstance() {
+  if (!confirm('この回の結果を削除しますか？')) return;
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) return;
+  tpl.instances.splice(currentInstanceIdx, 1);
+  currentInstanceIdx = Math.max(0, currentInstanceIdx - 1);
+  saveTemplates(list);
+  renderInstanceBar();
+  renderInstanceEditor();
+  refreshAnalysisCharts();
+}
+
+let radarChartInstance = null;
+let trendChartInstance = null;
+
+function refreshAnalysisCharts() {
+  const tpl = getCurrentTemplate();
+  if (!tpl || !tpl.instances || tpl.instances.length === 0) {
+    document.getElementById('analysisSection').classList.add('hidden');
+    document.getElementById('noDataMessage').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('analysisSection').classList.remove('hidden');
+  document.getElementById('noDataMessage').classList.add('hidden');
+
+  const subjects = Object.keys(tpl.subjects);
+  const latest = tpl.instances[tpl.instances.length - 1];
+
+  // Subject score summary (latest)
+  const summary = document.getElementById('subjectScoreSummary');
+  summary.innerHTML = subjects.map(s => {
+    const info = SUBJ_INFO[s];
+    const d = latest.scores[s] || {};
+    return '<div class="subject-score-card" style="border-left:4px solid ' + info.color + '">' +
+      '<div class="subj-name" style="color:' + info.color + '">' + info.name + '</div>' +
+      '<div class="score-big">' + (d.total != null ? d.total : '-') + '<span style="font-size:0.8rem;color:#888"> / ' + tpl.maxScore + '</span></div>' +
+      '<div class="hensachi">偏差値 ' + (d.hensachi != null ? d.hensachi.toFixed(1) : '-') + '</div>' +
+      '</div>';
+  }).join('');
+
+  // Radar: latest hensachi vs 50
+  const labels = subjects.map(s => SUBJ_INFO[s].name);
+  const hensachiData = subjects.map(s => (latest.scores[s] && latest.scores[s].hensachi != null) ? latest.scores[s].hensachi : 0);
+
+  if (radarChartInstance) radarChartInstance.destroy();
+  radarChartInstance = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        { label: '最新回の偏差値', data: hensachiData, backgroundColor: 'rgba(217,119,87,0.2)', borderColor: '#D97757', borderWidth: 2, pointBackgroundColor: '#D97757' },
+        { label: '基準50', data: labels.map(() => 50), borderColor: '#aaa', borderWidth: 1, borderDash: [5,5], pointRadius: 0, backgroundColor: 'rgba(0,0,0,0)' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { r: { min: 20, max: 80, ticks: { stepSize: 10 } } },
+      plugins: { legend: { display: true, position: 'top' } }
+    }
+  });
+
+  // Trend chart: scores per test per subject (total points)
+  if (tpl.instances.length >= 1) {
+    const trendLabels = tpl.instances.map((inst, i) => '第' + (i+1) + '回');
+    const datasets = subjects.map(s => ({
+      label: SUBJ_INFO[s].name,
+      data: tpl.instances.map(inst => (inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : null),
+      borderColor: SUBJ_INFO[s].color,
+      backgroundColor: SUBJ_INFO[s].color + '33',
+      tension: 0.3,
+      spanGaps: true
+    }));
+    if (trendChartInstance) trendChartInstance.destroy();
+    trendChartInstance = new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: { labels: trendLabels, datasets },
+      options: { responsive: true, scales: { y: { beginAtZero: true, max: tpl.maxScore } }, plugins: { legend: { display: true, position: 'top' } } }
+    });
+  }
+
+  // Unit/problem analysis table
+  const unitHolder = document.getElementById('unitAnalysisHolder');
+  let html = '<table class="unit-detail-table"><thead><tr><th>科目・単元・大問</th><th>平均点</th><th>生徒の点数</th><th>差</th><th>評価</th></tr></thead><tbody>';
+  subjects.forEach(s => {
+    const info = SUBJ_INFO[s];
+    const subjData = tpl.subjects[s];
+    if (!subjData.units || subjData.units.length === 0) return;
+    html += '<tr class="unit-row-group"><td colspan="5">' + info.name + '</td></tr>';
+    subjData.units.forEach(u => {
+      const uScore = (latest.scores[s] && latest.scores[s].units[u.name]) || {};
+      const diff = (uScore.unitAvg != null && uScore.unitStudent != null) ? (uScore.unitStudent - uScore.unitAvg) : null;
+      const diffCls = diff == null ? '' : (diff > 0 ? 'diff-pos' : (diff < 0 ? 'diff-neg' : ''));
+      const diffTxt = diff == null ? '-' : (diff > 0 ? '+' + diff.toFixed(1) : diff.toFixed(1));
+      let verdict = '-';
+      if (diff != null) {
+        if (diff >= 3) verdict = '得意';
+        else if (diff <= -3) verdict = '要対策';
+        else verdict = '平均通り';
+      }
+      html += '<tr><td style="text-align:left;font-weight:700">' + escapeHtml(u.name) + '</td>' +
+        '<td>' + (uScore.unitAvg != null ? uScore.unitAvg : '-') + '</td>' +
+        '<td>' + (uScore.unitStudent != null ? uScore.unitStudent : '-') + '</td>' +
+        '<td class="' + diffCls + '">' + diffTxt + '</td>' +
+        '<td>' + verdict + '</td></tr>';
+      (u.problems || []).forEach(p => {
+        const pScore = (uScore.problems || {})[p.name] || {};
+        const pd = (pScore.avg != null && pScore.student != null) ? (pScore.student - pScore.avg) : null;
+        const pdCls = pd == null ? '' : (pd > 0 ? 'diff-pos' : (pd < 0 ? 'diff-neg' : ''));
+        const pdTxt = pd == null ? '-' : (pd > 0 ? '+' + pd.toFixed(1) : pd.toFixed(1));
+        html += '<tr><td style="text-align:left;padding-left:24px;color:#666">└ ' + escapeHtml(p.name) + '</td>' +
+          '<td>' + (pScore.avg != null ? pScore.avg : '-') + '</td>' +
+          '<td>' + (pScore.student != null ? pScore.student : '-') + '</td>' +
+          '<td class="' + pdCls + '">' + pdTxt + '</td>' +
+          '<td></td></tr>';
+      });
+    });
+  });
+  html += '</tbody></table>';
+  unitHolder.innerHTML = html;
+
+  // Advice
+  buildAdviceV2(tpl);
+}
+
+function buildAdviceV2(tpl) {
+  const ad = document.getElementById('adviceList');
+  const latest = tpl.instances[tpl.instances.length - 1];
+  const prev = tpl.instances.length >= 2 ? tpl.instances[tpl.instances.length - 2] : null;
+  const advices = [];
+
+  Object.keys(tpl.subjects).forEach(s => {
+    const info = SUBJ_INFO[s];
+    const d = latest.scores[s] || {};
+    const total = d.total, hensachi = d.hensachi;
+    if (total == null) return;
+    const ratio = total / tpl.maxScore;
+
+    if (hensachi != null && hensachi < 45) {
+      advices.push({ priority: 'high', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。まず教科書レベルの基礎を固め、単元別の穴を埋めましょう。' });
+    } else if (ratio < 0.5) {
+      advices.push({ priority: 'high', subject: info.name, score: total, text: '得点率' + Math.round(ratio*100) + '%。平均より下回った単元から復習を開始しましょう。' });
+    } else if (hensachi != null && hensachi >= 60) {
+      advices.push({ priority: 'low', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。応用問題に挑戦して伸ばしていきましょう。' });
+    }
+
+    if (prev && prev.scores[s] && prev.scores[s].hensachi != null && hensachi != null) {
+      const diff = hensachi - prev.scores[s].hensachi;
+      if (diff <= -3) advices.push({ priority: 'high', subject: info.name, score: null, text: '偏差値が前回比' + diff.toFixed(1) + '。弱点単元を特定して重点復習しましょう。' });
+      else if (diff >= 3) advices.push({ priority: 'low', subject: info.name, score: null, text: '偏差値が前回比+' + diff.toFixed(1) + '。努力が結果に繋がっています。' });
+    }
+
+    // Unit-level: flag any unit where student - avg <= -5
+    (tpl.subjects[s].units || []).forEach(u => {
+      const us = (latest.scores[s] && latest.scores[s].units[u.name]) || {};
+      if (us.unitAvg != null && us.unitStudent != null && (us.unitStudent - us.unitAvg) <= -5) {
+        advices.push({ priority: 'mid', subject: info.name + ' / ' + u.name, score: us.unitStudent, text: '平均より' + (us.unitAvg - us.unitStudent).toFixed(1) + '点低い単元。同単元の類題演習を優先。' });
+      }
+    });
+  });
+
+  if (advices.length === 0) {
+    advices.push({ priority: 'low', subject: '総合', score: null, text: 'バランスの取れた成績です。このペースを維持しましょう。' });
+  }
+  const order = { high: 0, mid: 1, low: 2 };
+  advices.sort((a, b) => order[a.priority] - order[b.priority]);
+  ad.innerHTML = advices.map(a =>
+    '<li class="priority-' + a.priority + '"><span class="advice-subj">' + escapeHtml(a.subject) + '</span>' +
+    (a.score != null ? ' <span class="advice-score">' + a.score + '</span>' : '') + '<br>' + escapeHtml(a.text) + '</li>'
+  ).join('');
+}
+
+// ==================== Util ====================
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ==================== Tab 4: Quiz (keep existing) ====================
+const QUIZ_BANK = {
+  math: {
+    '割合': [
+      { q: 'ある学校の生徒数は500人で、そのうち40%が女子です。女子は何人ですか？', choices: ['180人','200人','250人','220人'], answer: 1, explain: '500 x 0.4 = 200', difficulty: 'basic' },
+      { q: '定価2000円の商品が30%引きで売られています。売り値はいくら？', choices: ['600円','1400円','1300円','1600円'], answer: 1, explain: '2000 x (1-0.3) = 2000 x 0.7 = 1400', difficulty: 'basic' },
+      { q: '80点はテストの満点の64%にあたります。満点は何点？', choices: ['100点','120点','125点','150点'], answer: 2, explain: '80 / 0.64 = 125', difficulty: 'standard' },
+      { q: '35人中7人が犬を飼っています。割合は何%？', choices: ['15%','25%','20%','35%'], answer: 2, explain: '7/35 = 0.2 = 20%', difficulty: 'basic' },
+      { q: '昨日120個売れたパンが今日は25%増。今日は何個？', choices: ['145個','130個','150個','140個'], answer: 2, explain: '120 x 1.25 = 150', difficulty: 'standard' },
+      { q: '原価800円の品に25%の利益を見込んで定価をつけ、そこから1割引きで売りました。売り値は？', choices: ['880円','900円','720円','960円'], answer: 1, explain: '定価 800x1.25=1000、売値 1000x0.9=900', difficulty: 'advanced' },
+      { q: '食塩水200gに食塩が16g含まれています。濃度は何%？', choices: ['6%','8%','10%','16%'], answer: 1, explain: '16/200 x 100 = 8%', difficulty: 'standard' },
+    ],
+    '速さ': [
+      { q: '時速60kmで2時間走ると何km進む？', choices: ['30km','120km','100km','90km'], answer: 1, explain: '60 x 2 = 120km', difficulty: 'basic' },
+      { q: '150kmを3時間で走った平均時速は？', choices: ['45km/h','50km/h','55km/h','60km/h'], answer: 1, explain: '150 / 3 = 50km/h', difficulty: 'basic' },
+      { q: '分速80mで歩くと、2.4kmは何分かかる？', choices: ['24分','30分','28分','32分'], answer: 1, explain: '2400 / 80 = 30分', difficulty: 'standard' },
+      { q: '兄は分速200m、弟は分速150mで同じ方向に同時に出発。10分後の距離の差は？', choices: ['300m','500m','800m','1000m'], answer: 1, explain: '(200-150) x 10 = 500m', difficulty: 'standard' },
+      { q: 'A駅からB駅まで時速90kmの急行で40分。各停は時速60km。各停では何分？', choices: ['50分','60分','55分','45分'], answer: 1, explain: '距離=90x(40/60)=60km、60/60=1時間=60分', difficulty: 'advanced' },
+    ],
+    '図形': [
+      { q: '一辺6cmの正方形の面積は？', choices: ['24cm2','30cm2','36cm2','42cm2'], answer: 2, explain: '6 x 6 = 36cm2', difficulty: 'basic' },
+      { q: '底辺8cm、高さ5cmの三角形の面積は？', choices: ['20cm2','40cm2','13cm2','30cm2'], answer: 0, explain: '8 x 5 / 2 = 20cm2', difficulty: 'basic' },
+      { q: '半径7cmの円の面積は？（円周率3.14）', choices: ['43.96cm2','153.86cm2','21.98cm2','87.92cm2'], answer: 1, explain: '7 x 7 x 3.14 = 153.86cm2', difficulty: 'standard' },
+      { q: '直方体（縦3cm、横4cm、高さ5cm）の体積は？', choices: ['12cm3','60cm3','45cm3','36cm3'], answer: 1, explain: '3 x 4 x 5 = 60cm3', difficulty: 'standard' },
+      { q: '台形の上底4cm、下底8cm、高さ6cm。面積は？', choices: ['24cm2','36cm2','48cm2','72cm2'], answer: 1, explain: '(4+8) x 6 / 2 = 36cm2', difficulty: 'standard' },
+    ],
+    '比': [
+      { q: '3:5の比で分けると全体が240。大きい方はいくつ？', choices: ['90','120','150','160'], answer: 2, explain: '240 x 5/8 = 150', difficulty: 'standard' },
+      { q: '2:3 = x:12 のxの値は？', choices: ['6','8','9','10'], answer: 1, explain: 'x = 2x12/3 = 8', difficulty: 'basic' },
+      { q: 'AとBの比が4:5、BとCの比が2:3のとき、A:Cは？', choices: ['4:3','8:15','2:3','4:6'], answer: 1, explain: 'B合わせ A:B=8:10、B:C=10:15 → A:C=8:15', difficulty: 'advanced' },
+    ]
+  },
+  japanese: {
+    '漢字': [
+      { q: '「快晴」の「快」の読みは？', choices: ['かい','こころよ','すこ','あか'], answer: 0, explain: '快晴（かいせい）: 雲がなくよく晴れること', difficulty: 'basic' },
+      { q: '「厳格」の意味として正しいのは？', choices: ['おだやかで優しい','厳しくきちんとしている','威張って偉そう','静かで落ち着いている'], answer: 1, explain: '厳格: 規律や規則に厳しいこと', difficulty: 'standard' },
+      { q: '「推敲」の意味は？', choices: ['推理して答えを出す','文章を何度も練り直す','人を推薦する','攻撃を仕掛ける'], answer: 1, explain: '推敲（すいこう）: 詩文の字句を練り直すこと', difficulty: 'advanced' },
+      { q: '「矛盾」の読みは？', choices: ['ほこたて','むじゅん','ぼうじゅん','もうじん'], answer: 1, explain: '矛盾（むじゅん）', difficulty: 'basic' },
+      { q: '次のうち同音異義語の組み合わせは？', choices: ['意義/異議','意味/理由','目的/手段','原因/結果'], answer: 0, explain: '意義（いぎ）と異議（いぎ）は同じ読みで意味が異なる', difficulty: 'standard' },
+    ],
+    '文法': [
+      { q: '「走る」の連用形は？', choices: ['走ら','走り','走る','走れ'], answer: 1, explain: '五段活用: 走ら/走り/走る/走る/走れ/走れ', difficulty: 'standard' },
+      { q: '「美しい花が咲いた」で「美しい」の品詞は？', choices: ['名詞','動詞','形容詞','副詞'], answer: 2, explain: '「花」を修飾する形容詞', difficulty: 'basic' },
+      { q: '「先生に本を借りた」の「に」の種類は？', choices: ['場所','対象・相手','時','原因'], answer: 1, explain: '動作の相手を示す格助詞「に」', difficulty: 'standard' },
+    ],
+    '読解': [
+      { q: '物語文で「心情を読み取る」とき、最も手がかりになるのは？', choices: ['登場人物の名前','場面の季節','登場人物の言動や表情','物語のページ数'], answer: 2, explain: '心情は言動・表情・行動から推測する', difficulty: 'basic' },
+      { q: '説明文の「要旨」とは？', choices: ['最初の一文','筆者が最も伝えたいこと','最後の段落','具体例のまとめ'], answer: 1, explain: '要旨 = 筆者の主張の中心', difficulty: 'standard' },
+      { q: '「対比」の構造を使う効果として最も適切なのは？', choices: ['読者を混乱させる','違いを際立たせて理解を深める','文章を長くする','筆者の経歴を示す'], answer: 1, explain: '対比は2つのものの違いを明確にする手法', difficulty: 'standard' },
+    ]
+  },
+  science: {
+    '物理': [
+      { q: '音の伝わる速さが最も速い物質は？', choices: ['空気','水','鉄','真空'], answer: 2, explain: '固体中が最も速い。真空では音は伝わらない', difficulty: 'standard' },
+      { q: 'てこで力点と支点の距離を2倍にすると、必要な力は？', choices: ['2倍','1/2','変わらない','4倍'], answer: 1, explain: 'てこの原理: 距離が2倍なら力は1/2', difficulty: 'standard' },
+      { q: '100gの物体にはたらく重力はおよそ何N？', choices: ['0.1N','1N','10N','100N'], answer: 1, explain: '100g = 0.1kg、0.1 x 9.8 ≒ 1N', difficulty: 'basic' },
+    ],
+    '化学': [
+      { q: '水溶液でリトマス紙を赤くするのは？', choices: ['アルカリ性','中性','酸性','どれでも'], answer: 2, explain: '酸性がリトマス紙を赤くする', difficulty: 'basic' },
+      { q: '二酸化炭素を石灰水に通すとどうなる？', choices: ['青くなる','白く濁る','赤くなる','変化なし'], answer: 1, explain: 'CO2 + Ca(OH)2 → CaCO3（白い沈殿）', difficulty: 'basic' },
+      { q: '鉄と酸素が結びつく反応の種類は？', choices: ['分解','中和','酸化','還元'], answer: 2, explain: '物質が酸素と結びつく = 酸化', difficulty: 'standard' },
+    ],
+    '生物': [
+      { q: '植物が光合成で必要なものは？', choices: ['水と二酸化炭素','水と酸素','酸素と窒素','二酸化炭素と窒素'], answer: 0, explain: '光合成: 水+CO2 → ブドウ糖+O2', difficulty: 'basic' },
+      { q: '人の心臓の部屋の数は？', choices: ['2つ','3つ','4つ','5つ'], answer: 2, explain: '左心房・左心室・右心房・右心室の4つ', difficulty: 'basic' },
+      { q: '被子植物で花粉がめしべにつくことを何という？', choices: ['発芽','受粉','受精','開花'], answer: 1, explain: '受粉: 花粉がめしべの柱頭につくこと', difficulty: 'basic' },
+    ],
+    '地学': [
+      { q: '震源からの距離が近いほど地震の揺れは？', choices: ['小さい','大きい','変わらない','遅い'], answer: 1, explain: '震源に近いほど揺れが大きい', difficulty: 'basic' },
+      { q: '夏の日本に南東から吹く湿った風は？', choices: ['偏西風','季節風','貿易風','フェーン'], answer: 1, explain: '夏の季節風は太平洋から湿った空気を運ぶ', difficulty: 'standard' },
+    ]
+  },
+  social: {
+    '地理': [
+      { q: '日本で最も面積が大きい都道府県は？', choices: ['東京都','北海道','岩手県','長野県'], answer: 1, explain: '北海道: 約83,450km2', difficulty: 'basic' },
+      { q: '日本の排他的経済水域（EEZ）は海岸から何海里？', choices: ['12海里','24海里','100海里','200海里'], answer: 3, explain: 'EEZは200海里まで', difficulty: 'standard' },
+      { q: '促成栽培が盛んな地域は？', choices: ['北海道','東北','高知県','長野県'], answer: 2, explain: '温暖な気候を活かした促成栽培', difficulty: 'standard' },
+    ],
+    '歴史': [
+      { q: '鎌倉幕府を開いたのは誰？', choices: ['源頼朝','足利尊氏','徳川家康','織田信長'], answer: 0, explain: '1185年（一説に1192年）源頼朝が開く', difficulty: 'basic' },
+      { q: '明治維新の「五箇条の御誓文」が出されたのは何年？', choices: ['1853年','1868年','1889年','1912年'], answer: 1, explain: '1868年、明治新政府の方針を示した', difficulty: 'standard' },
+      { q: '太平洋戦争が終結した年は？', choices: ['1943年','1944年','1945年','1946年'], answer: 2, explain: '1945年8月15日にポツダム宣言受諾', difficulty: 'basic' },
+    ],
+    '公民': [
+      { q: '日本国憲法の三大原則でないものは？', choices: ['国民主権','基本的人権の尊重','平和主義','三権分立'], answer: 3, explain: '三大原則: 国民主権・基本的人権の尊重・平和主義', difficulty: 'basic' },
+      { q: '内閣総理大臣を指名するのは？', choices: ['天皇','国会','裁判所','国民投票'], answer: 1, explain: '国会が指名し天皇が任命する', difficulty: 'standard' },
+    ]
+  }
+};
+
+function updateTopicOptions() {
+  const subject = document.getElementById('quizSubject').value;
+  const topicSelect = document.getElementById('quizTopic');
+  const topics = Object.keys(QUIZ_BANK[subject] || {});
+  topicSelect.innerHTML = '<option value="all">全分野</option>' + topics.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+}
+
+function generateQuiz() {
+  const subject = document.getElementById('quizSubject').value;
+  const topic = document.getElementById('quizTopic').value;
+  const difficulty = document.getElementById('quizDifficulty').value;
+  const bank = QUIZ_BANK[subject] || {};
+  let pool = [];
+  if (topic === 'all') { Object.values(bank).forEach(qs => pool = pool.concat(qs)); }
+  else { pool = bank[topic] || []; }
+  const diffOrder = ['basic','standard','advanced'];
+  const diffIdx = diffOrder.indexOf(difficulty);
+  let filtered = pool.filter(q => diffOrder.indexOf(q.difficulty) <= diffIdx + 1 && diffOrder.indexOf(q.difficulty) >= diffIdx - 1);
+  if (filtered.length < 3) filtered = pool;
+  const shuffled = filtered.sort(() => Math.random() - 0.5).slice(0, 5);
+  const area = document.getElementById('quizArea');
+  const scoreEl = document.getElementById('quizScore');
+  scoreEl.style.display = 'none';
+  if (shuffled.length === 0) {
+    area.innerHTML = '<div class="empty-state">この条件の問題はまだありません</div>';
+    document.getElementById('quizButtons').style.display = 'none';
+    return;
+  }
+  window._quizData = shuffled;
+  area.innerHTML = shuffled.map((q, i) => {
+    const choiceHtml = q.choices.map((c, ci) =>
+      '<label><input type="radio" name="quiz_' + i + '" value="' + ci + '">' + ['ア','イ','ウ','エ'][ci] + '. ' + c + '</label>'
+    ).join('');
+    return '<div class="quiz-item" id="quiz_item_' + i + '">' +
+      '<div class="result-icon"></div>' +
+      '<div class="q-number">問' + (i+1) + ' <span class="tag tag-' + (q.difficulty==='basic'?'green':q.difficulty==='standard'?'blue':'orange') + '">' + ({basic:'基本',standard:'標準',advanced:'応用'}[q.difficulty]) + '</span></div>' +
+      '<div class="q-text">' + q.q + '</div>' +
+      '<div class="choices">' + choiceHtml + '</div>' +
+      '<div class="explanation">' + q.explain + '</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('quizButtons').style.display = 'flex';
+  document.getElementById('checkBtn').style.display = 'inline-block';
+  document.getElementById('retryBtn').style.display = 'none';
+}
+
+function checkQuiz() {
+  const data = window._quizData || [];
   let score = 0;
-  for (let i = 1; i <= 5; i++) {
-    const qId = 'q' + i;
-    const item = document.getElementById(qId);
-    const selected = document.querySelector(`input[name="${qId}"]:checked`);
+  data.forEach((q, i) => {
+    const item = document.getElementById('quiz_item_' + i);
+    const selected = document.querySelector('input[name="quiz_' + i + '"]:checked');
     const icon = item.querySelector('.result-icon');
-
-    item.classList.remove('correct', 'incorrect');
-
-    if (selected && selected.value === answers[qId]) {
+    item.classList.remove('correct','incorrect');
+    if (selected && parseInt(selected.value) === q.answer) {
       item.classList.add('correct');
       icon.textContent = 'OK - 正解!';
       score++;
     } else {
       item.classList.add('incorrect');
-      icon.textContent = 'NG - 不正解';
+      icon.textContent = 'NG - 不正解（正解: ' + ['ア','イ','ウ','エ'][q.answer] + '）';
+    }
+  });
+  const scoreEl = document.getElementById('quizScore');
+  scoreEl.style.display = 'block';
+  scoreEl.textContent = data.length + '問中 ' + score + '問正解!';
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('retryBtn').style.display = 'inline-block';
+}
+
+// ==================== Initialization ====================
+function init() {
+  const state = loadState();
+
+  // Default dates for planner
+  const today = new Date();
+  const todayStr = isoDate(today);
+  const oneYearLater = new Date(today.getTime() + 365 * 86400000);
+  document.getElementById('planStartDate').value = todayStr;
+  document.getElementById('planEndDate').value = isoDate(oneYearLater);
+
+  if (state.plan) {
+    const p = state.plan;
+    document.getElementById('studentName').value = p.name || '';
+    document.getElementById('studentGrade').value = p.grade || '6';
+    document.getElementById('planStartDate').value = p.startDate || todayStr;
+    document.getElementById('planEndDate').value = p.endDate || isoDate(oneYearLater);
+    document.getElementById('targetSchool').value = p.school || '';
+    if (p.weekdayHours) {
+      for (let d = 0; d < 7; d++) {
+        const el = document.getElementById('wh_' + d);
+        if (el && p.weekdayHours[d] != null) el.value = p.weekdayHours[d];
+      }
     }
   }
 
-  const scoreEl = document.getElementById('scoreDisplay');
-  scoreEl.style.display = 'block';
-  scoreEl.textContent = `5問中 ${score}問正解!`;
+  buildSubjectCards();
+  if (state.plan) renderPlan(state.plan);
 
-  document.getElementById('checkBtn').style.display = 'none';
-  document.getElementById('resetBtn').style.display = 'inline-block';
+  // Cube preset grid
+  buildCubePresetGrid();
+
+  // Initial renders deferred until panel shown
+  setTimeout(() => { drawMoon(); }, 50);
+  updateTopicOptions();
+  document.getElementById('quizSubject').addEventListener('change', updateTopicOptions);
+  generateQuiz();
 }
 
-function resetQuiz() {
-  for (let i = 1; i <= 5; i++) {
-    const qId = 'q' + i;
-    const item = document.getElementById(qId);
-    item.classList.remove('correct', 'incorrect');
-    item.querySelector('.result-icon').textContent = '';
-    document.querySelectorAll(`input[name="${qId}"]`).forEach(r => r.checked = false);
-  }
-  document.getElementById('scoreDisplay').style.display = 'none';
-  document.getElementById('checkBtn').style.display = 'inline-block';
-  document.getElementById('resetBtn').style.display = 'none';
-}
+init();
 </script>
 
 </body>
