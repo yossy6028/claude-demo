@@ -827,7 +827,7 @@ body {
         <input type="date" id="planStartDate">
       </div>
       <div class="form-group">
-        <label>終了日（受験日・目標日）</label>
+        <label>終了日（試験本番の日）</label>
         <input type="date" id="planEndDate">
       </div>
     </div>
@@ -847,12 +847,12 @@ body {
       <div class="day-cell"><label>日</label><input type="number" id="wh_0" min="0" max="12" step="0.5" value="4"></div>
     </div>
 
-    <h3 style="margin-top:14px">科目ごとのテキスト・単元</h3>
+    <h3 style="margin-top:14px">科目ごとのテキスト・論点</h3>
     <div id="subjectCardsHolder">
       <!-- filled by JS based on SUBJ_INFO -->
     </div>
     <div style="font-size:0.78rem;color:#888;margin-bottom:8px">
-      ※ 各単元にページ数を入れると、終了日まで均等に配分された日別タスクが自動生成されます
+      ※ 各論点にページ数を入れると、終了日まで均等に配分された日別タスクが自動生成されます
     </div>
 
     <div class="btn-row" style="justify-content:center">
@@ -863,7 +863,7 @@ body {
   <div class="generated-schedule" id="generatedPlan">
     <div class="countdown-banner">
       <div class="days" id="countdownDays">--</div>
-      <div class="label-text"><span id="studentNameDisplay"></span>の<span id="targetSchoolDisplay"></span>目標日まであと<span id="countdownText">--</span>日</div>
+      <div class="label-text"><span id="studentNameDisplay"></span>の<span id="targetSchoolDisplay"></span>本番まであと<span id="countdownText">--</span>日</div>
     </div>
 
     <div class="card">
@@ -923,7 +923,7 @@ body {
         </div>
       </div>
       <div class="form-group">
-        <label>科目（チェックした科目ごとに単元と大問を登録できます）</label>
+        <label>科目（チェックした科目ごとに論点と設問を登録できます）</label>
         <div class="checkbox-group" id="templateSubjects">
           <label><input type="checkbox" value="gyosei" checked> 行政法</label>
           <label><input type="checkbox" value="minpo" checked> 民法</label>
@@ -965,7 +965,7 @@ body {
     </div>
 
     <div class="card">
-      <h3>単元・大問別の平均点 vs 生徒の点数</h3>
+      <h3>論点・設問別の平均点 vs あなたの点数</h3>
       <div id="unitAnalysisHolder" style="overflow-x:auto"></div>
     </div>
 
@@ -1197,12 +1197,12 @@ function addTextBlock(subj, seed) {
 
   div.innerHTML =
     '<div class="mini-form-grid">' +
-      '<input type="text" class="tb-name" placeholder="テキスト名（例: 予習シリーズ算数5年）" value="' + escapeHtml(name) + '">' +
+      '<input type="text" class="tb-name" placeholder="テキスト名（例: 合格テキスト行政法）" value="' + escapeHtml(name) + '">' +
       '<input type="number" class="tb-total" placeholder="総ページ" min="1" value="' + (totalPages || '') + '">' +
       '<button class="remove-btn" onclick="this.closest(\'.subject-card\').remove()">×</button>' +
     '</div>' +
     '<div class="tb-units"></div>' +
-    '<button class="add-unit-btn" onclick="addUnitRow(this.previousElementSibling)">+ 単元追加</button>';
+    '<button class="add-unit-btn" onclick="addUnitRow(this.previousElementSibling)">+ 論点追加</button>';
   container.appendChild(div);
 
   const unitsWrap = div.querySelector('.tb-units');
@@ -1217,7 +1217,7 @@ function addUnitRow(wrap, seed) {
   const row = document.createElement('div');
   row.className = 'unit-row';
   row.innerHTML =
-    '<input type="text" class="u-name" placeholder="単元名（例: 比と比の値）" value="' + (seed ? escapeHtml(seed.name) : '') + '">' +
+    '<input type="text" class="u-name" placeholder="論点名（例: 行政手続法 聴聞）" value="' + (seed ? escapeHtml(seed.name) : '') + '">' +
     '<input type="number" class="u-pages unit-pages" placeholder="ページ数" min="1" value="' + (seed ? seed.pages : '') + '">' +
     '<button class="remove-btn" onclick="this.closest(\'.unit-row\').remove()">×</button>';
   wrap.appendChild(row);
@@ -1225,7 +1225,7 @@ function addUnitRow(wrap, seed) {
 
 function collectPlanForm() {
   const plan = {
-    name: document.getElementById('studentName').value || 'お子さん',
+    name: document.getElementById('studentName').value || 'あなた',
     grade: document.getElementById('studentGrade').value,
     startDate: document.getElementById('planStartDate').value,
     endDate: document.getElementById('planEndDate').value,
@@ -1321,7 +1321,7 @@ function computeSchedule(plan) {
     subjPool[s] = [];
     (d.texts || []).forEach(t => {
       (t.units || []).forEach(u => {
-        if (u.pages > 0) subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: u.name || '単元', pages: u.pages });
+        if (u.pages > 0) subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: u.name || '論点', pages: u.pages });
       });
       // If text has totalPages but no units, treat whole text as one unit
       if ((!t.units || t.units.filter(u => u.pages > 0).length === 0) && t.totalPages > 0) {
@@ -1527,7 +1527,7 @@ function buildStudyTips(plan) {
     const d = plan.subjectData[s];
     if (!d.enabled) return;
     const hasUnits = d.texts.some(t => t.units && t.units.some(u => u.pages > 0));
-    if (!hasUnits) tips.push(SUBJ_INFO[s].name + ': テキスト・単元のページ数を入力すると、より正確な日別計画が立てられます');
+    if (!hasUnits) tips.push(SUBJ_INFO[s].name + ': テキスト・論点のページ数を入力すると、より正確な日別計画が立てられます');
   });
 
   document.getElementById('studyTips').innerHTML = tips.map(t => '<li>-- ' + escapeHtml(t) + '</li>').join('');
@@ -1642,8 +1642,8 @@ function renderTemplateUnitsHolder(tpl) {
     const info = SUBJ_INFO[s];
     const sData = cur[s] || { units: [] };
     return '<div class="test-template-item">' +
-      '<div class="template-header"><h4>' + info.name + ' の単元・大問</h4>' +
-      '<button class="add-unit-btn" onclick="addTplUnit(\'' + s + '\')">+ 単元追加</button></div>' +
+      '<div class="template-header"><h4>' + info.name + ' の論点・設問</h4>' +
+      '<button class="add-unit-btn" onclick="addTplUnit(\'' + s + '\')">+ 論点追加</button></div>' +
       '<div id="tplUnits_' + s + '"></div>' +
       '</div>';
   }).join('');
@@ -1670,7 +1670,7 @@ function addTplUnit(subj, seed) {
     '<div class="unit-definer">' +
       '<input class="u-name" type="text" placeholder="論点名（例: 行政手続法）" value="' + escapeHtml(uName) + '">' +
       '<input class="u-max" type="number" placeholder="配点" min="0" value="' + (uMax || '') + '">' +
-      '<button class="add-unit-btn" type="button" onclick="addTplProblem(\'' + rowId + '\')">+ 大問追加</button>' +
+      '<button class="add-unit-btn" type="button" onclick="addTplProblem(\'' + rowId + '\')">+ 設問追加</button>' +
       '<button class="remove-btn" type="button" onclick="this.closest(\'div[data-row-id]\').remove()">×</button>' +
     '</div>' +
     '<div class="u-problems" style="margin-left:10px"></div>';
@@ -1822,25 +1822,25 @@ function renderInstanceEditor() {
     // Subject-level total score + hensachi
     html += '<div class="score-entry-grid" style="background:#f8f9fc;padding:4px 8px;border-radius:4px;margin-bottom:6px">' +
       '<div><strong>科目合計</strong></div>' +
-      '<input type="number" class="inst-subj-student" data-subj="' + s + '" placeholder="生徒の点数" min="0" max="' + tpl.maxScore + '" value="' + ((inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : '') + '">' +
+      '<input type="number" class="inst-subj-student" data-subj="' + s + '" placeholder="あなたの点数" min="0" max="' + tpl.maxScore + '" value="' + ((inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : '') + '">' +
       '<input type="number" class="inst-subj-hensachi" data-subj="' + s + '" placeholder="偏差値" min="20" max="80" step="0.1" value="' + ((inst.scores[s] && inst.scores[s].hensachi != null) ? inst.scores[s].hensachi : '') + '">' +
       '</div>' +
       '<div style="font-size:0.72rem;color:#888;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;padding:0 8px 4px">' +
-      '<div>単元・大問</div><div style="text-align:center">平均点</div><div style="text-align:center">生徒の点数</div>' +
+      '<div>論点・設問</div><div style="text-align:center">平均点</div><div style="text-align:center">あなたの点数</div>' +
       '</div>';
     (subjData.units || []).forEach(u => {
       const uScore = (inst.scores[s] && inst.scores[s].units[u.name]) || { problems: {} };
       html += '<div class="score-entry-grid" style="background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #eee;margin-bottom:2px">' +
         '<div><strong>' + escapeHtml(u.name) + '</strong>' + (u.maxScore ? ' <span style="color:#888;font-size:0.72rem">(配点' + u.maxScore + ')</span>' : '') + '</div>' +
         '<input type="number" class="inst-unit-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="平均" min="0" value="' + (uScore.unitAvg != null ? uScore.unitAvg : '') + '">' +
-        '<input type="number" class="inst-unit-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="生徒" min="0" value="' + (uScore.unitStudent != null ? uScore.unitStudent : '') + '">' +
+        '<input type="number" class="inst-unit-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="あなた" min="0" value="' + (uScore.unitStudent != null ? uScore.unitStudent : '') + '">' +
         '</div>';
       (u.problems || []).forEach(p => {
         const pScore = (uScore.problems || {})[p.name] || {};
         html += '<div class="score-entry-grid" style="padding-left:18px">' +
           '<div style="font-size:0.8rem;color:#666">└ ' + escapeHtml(p.name) + (p.maxScore ? ' <span style="color:#aaa">(' + p.maxScore + ')</span>' : '') + '</div>' +
           '<input type="number" class="inst-prob-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="平均" min="0" value="' + (pScore.avg != null ? pScore.avg : '') + '">' +
-          '<input type="number" class="inst-prob-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="生徒" min="0" value="' + (pScore.student != null ? pScore.student : '') + '">' +
+          '<input type="number" class="inst-prob-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="あなた" min="0" value="' + (pScore.student != null ? pScore.student : '') + '">' +
           '</div>';
       });
     });
@@ -1970,7 +1970,7 @@ function refreshAnalysisCharts() {
 
   // Unit/problem analysis table
   const unitHolder = document.getElementById('unitAnalysisHolder');
-  let html = '<table class="unit-detail-table"><thead><tr><th>科目・単元・大問</th><th>平均点</th><th>生徒の点数</th><th>差</th><th>評価</th></tr></thead><tbody>';
+  let html = '<table class="unit-detail-table"><thead><tr><th>科目・論点・設問</th><th>平均点</th><th>あなたの点数</th><th>差</th><th>評価</th></tr></thead><tbody>';
   subjects.forEach(s => {
     const info = SUBJ_INFO[s];
     const subjData = tpl.subjects[s];
@@ -2026,16 +2026,16 @@ function buildAdviceV2(tpl) {
     const ratio = total / tpl.maxScore;
 
     if (hensachi != null && hensachi < 45) {
-      advices.push({ priority: 'high', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。まず教科書レベルの基礎を固め、単元別の穴を埋めましょう。' });
+      advices.push({ priority: 'high', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。まず基本書・条文レベルの基礎を固め、論点別の穴を埋めましょう。' });
     } else if (ratio < 0.5) {
-      advices.push({ priority: 'high', subject: info.name, score: total, text: '得点率' + Math.round(ratio*100) + '%。平均より下回った単元から復習を開始しましょう。' });
+      advices.push({ priority: 'high', subject: info.name, score: total, text: '得点率' + Math.round(ratio*100) + '%。平均より下回った論点から復習を開始しましょう。' });
     } else if (hensachi != null && hensachi >= 60) {
       advices.push({ priority: 'low', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。応用問題に挑戦して伸ばしていきましょう。' });
     }
 
     if (prev && prev.scores[s] && prev.scores[s].hensachi != null && hensachi != null) {
       const diff = hensachi - prev.scores[s].hensachi;
-      if (diff <= -3) advices.push({ priority: 'high', subject: info.name, score: null, text: '偏差値が前回比' + diff.toFixed(1) + '。弱点単元を特定して重点復習しましょう。' });
+      if (diff <= -3) advices.push({ priority: 'high', subject: info.name, score: null, text: '偏差値が前回比' + diff.toFixed(1) + '。弱点論点を特定して重点復習しましょう。' });
       else if (diff >= 3) advices.push({ priority: 'low', subject: info.name, score: null, text: '偏差値が前回比+' + diff.toFixed(1) + '。努力が結果に繋がっています。' });
     }
 
@@ -2043,7 +2043,7 @@ function buildAdviceV2(tpl) {
     (tpl.subjects[s].units || []).forEach(u => {
       const us = (latest.scores[s] && latest.scores[s].units[u.name]) || {};
       if (us.unitAvg != null && us.unitStudent != null && (us.unitStudent - us.unitAvg) <= -5) {
-        advices.push({ priority: 'mid', subject: info.name + ' / ' + u.name, score: us.unitStudent, text: '平均より' + (us.unitAvg - us.unitStudent).toFixed(1) + '点低い単元。同単元の類題演習を優先。' });
+        advices.push({ priority: 'mid', subject: info.name + ' / ' + u.name, score: us.unitStudent, text: '平均より' + (us.unitAvg - us.unitStudent).toFixed(1) + '点低い論点。同論点の類題演習を優先。' });
       }
     });
   });
