@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI x 学習革命 デモアプリ（行政書士版）</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #F8FAFE;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.header {
+  background: #fff;
+  border-bottom: 3px solid #D97757;
+  padding: 16px 24px;
+  text-align: center;
+}
+.header h1 { font-size: 1.3rem; font-weight: 700; color: #333; }
+.header h1 span { color: #D97757; }
+.header .subtitle { font-size: 0.8rem; color: #888; margin-top: 4px; }
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-x: auto;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.tab-bar button {
+  flex: 1;
+  min-width: 70px;
+  padding: 12px 6px;
+  border: none;
+  background: none;
+  font-size: 0.82rem;
+  color: #666;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.tab-bar button.active {
+  color: #D97757;
+  border-bottom-color: #D97757;
+  font-weight: 600;
+}
+.tab-bar button:hover { color: #D97757; }
+
+/* Content */
+.tab-content { display: none; padding: 16px; max-width: 900px; margin: 0 auto; width: 100%; flex: 1; }
+.tab-content.active { display: block; }
+
+/* Prompt box */
+.prompt-box {
+  background: #F0F4FF;
+  border-left: 4px solid #4A6FA5;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 0 8px 8px 0;
+}
+.prompt-box .label { font-size: 0.72rem; color: #4A6FA5; font-weight: 600; margin-bottom: 2px; }
+.prompt-box .text { font-size: 0.9rem; color: #333; font-style: italic; }
+
+/* Cards */
+.card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.card h3 { font-size: 1rem; margin-bottom: 10px; color: #333; }
+
+/* Forms */
+.form-group { margin-bottom: 14px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 4px; color: #555; }
+.form-group input[type="date"],
+.form-group input[type="number"],
+.form-group input[type="text"],
+.form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: #D97757;
+  box-shadow: 0 0 0 2px rgba(217,119,87,0.15);
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 500px) { .form-row { grid-template-columns: 1fr; } }
+
+.checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.checkbox-group input[type="checkbox"] { accent-color: #D97757; width: 16px; height: 16px; }
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.range-row input[type="range"] { flex: 1; accent-color: #D97757; }
+.range-row .range-val { font-weight: 700; color: #D97757; min-width: 40px; text-align: center; }
+
+/* Buttons */
+.btn {
+  padding: 10px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: #D97757; color: #fff; }
+.btn-secondary { background: #4A6FA5; color: #fff; }
+.btn-outline { background: transparent; border: 2px solid #D97757; color: #D97757; }
+.btn-sm { padding: 6px 16px; font-size: 0.82rem; }
+.btn-danger { background: #E74C3C; color: #fff; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+
+/* Footer */
+.footer {
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+  padding: 10px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #999;
+}
+
+/* === Tab 1: Refraction === */
+.canvas-container { text-align: center; }
+.canvas-container canvas { max-width: 100%; border: 1px solid #ddd; border-radius: 8px; }
+.sim-controls {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  justify-content: center;
+}
+.sim-controls label { font-weight: 600; font-size: 0.85rem; }
+.sim-controls select, .sim-controls input[type="range"] { accent-color: #D97757; }
+.formula-display {
+  margin-top: 10px;
+  padding: 10px;
+  background: #F8FAFE;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 0.9rem;
+  line-height: 1.8;
+}
+.formula-display .val { color: #D97757; font-weight: 700; }
+
+/* Demo switcher */
+.demo-switcher {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.demo-switcher button {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: inherit;
+}
+.demo-switcher button.active {
+  border-color: #D97757;
+  color: #D97757;
+  background: #fdf0eb;
+}
+.demo-panel { display: none; }
+.demo-panel.active { display: block; }
+
+/* Graph demo */
+.graph-canvas-wrap { position: relative; text-align: center; }
+.graph-canvas-wrap canvas { max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #fff; }
+.graph-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+@media (max-width: 500px) { .graph-controls { grid-template-columns: 1fr; } }
+.graph-control-item label { font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.graph-control-item .range-row { margin-bottom: 0; }
+.graph-legend {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+.graph-legend span { display: flex; align-items: center; gap: 4px; }
+.graph-legend .dot { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
+.graph-info {
+  margin-top: 10px;
+  padding: 10px;
+  background: #F8FAFE;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  text-align: center;
+  line-height: 1.8;
+}
+.graph-info .val { color: #D97757; font-weight: 700; }
+.coord-display {
+  margin-top: 8px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  text-align: center;
+  color: #666;
+  min-height: 34px;
+}
+
+/* === Tab 2: Planner === */
+.countdown-banner {
+  text-align: center;
+  padding: 14px;
+  background: linear-gradient(135deg, #D97757, #e89a7a);
+  color: #fff;
+  border-radius: 12px;
+  margin-bottom: 14px;
+}
+.countdown-banner .days { font-size: 2.2rem; font-weight: 800; }
+.countdown-banner .label-text { font-size: 0.85rem; }
+
+.generated-schedule { display: none; }
+.generated-schedule.visible { display: block; }
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+.schedule-table th, .schedule-table td {
+  border: 1px solid #e0e0e0;
+  padding: 7px;
+  text-align: center;
+}
+.schedule-table th { background: #4A6FA5; color: #fff; font-weight: 600; }
+.schedule-table .subj-math { background: #ebf5fb; color: #3498DB; font-weight: 600; }
+.schedule-table .subj-jpn { background: #fdedec; color: #E74C3C; font-weight: 600; }
+.schedule-table .subj-sci { background: #eafaf1; color: #27AE60; font-weight: 600; }
+.schedule-table .subj-soc { background: #fef9e7; color: #F39C12; font-weight: 600; }
+.schedule-table .subj-eng { background: #f4ecf7; color: #8E44AD; font-weight: 600; }
+.schedule-table .subj-past { background: #fce4ec; color: #C62828; font-weight: 600; }
+
+.task-list { list-style: none; }
+.task-list li {
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f0f0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+.task-list li label { cursor: pointer; flex: 1; }
+.task-list li input[type="checkbox"] { accent-color: #D97757; width: 18px; height: 18px; flex-shrink: 0; }
+.task-list li.checked label { text-decoration: line-through; color: #aaa; }
+
+/* === Tab 3: Tracker === */
+.score-input-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.score-input-item label { font-size: 0.8rem; display: block; margin-bottom: 2px; }
+.score-input-item input {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 600px) { .charts-row { grid-template-columns: 1fr; } }
+.chart-box { position: relative; max-height: 280px; }
+.chart-box canvas { max-width: 100%; }
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 12px;
+}
+.history-table th, .history-table td {
+  border: 1px solid #e0e0e0;
+  padding: 6px 8px;
+  text-align: center;
+}
+.history-table th { background: #f5f5f5; font-weight: 600; }
+.history-table .trend-up { color: #27AE60; font-weight: 600; }
+.history-table .trend-down { color: #E74C3C; font-weight: 600; }
+.history-table .trend-flat { color: #888; }
+.delete-btn { cursor: pointer; color: #ccc; border: none; background: none; font-size: 1rem; }
+.delete-btn:hover { color: #E74C3C; }
+
+.advice-list { list-style: none; }
+.advice-list li {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+.advice-list li.priority-high { background: #fdf0eb; border-left: 4px solid #D97757; }
+.advice-list li.priority-mid { background: #FFF8E1; border-left: 4px solid #F39C12; }
+.advice-list li.priority-low { background: #eafaf1; border-left: 4px solid #27AE60; }
+.advice-list li .advice-subj { font-weight: 700; }
+.advice-list li .advice-score { font-size: 0.8rem; color: #888; }
+
+/* === Tab 4: Quiz === */
+.quiz-config {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  margin-bottom: 14px;
+}
+.quiz-config .form-group { margin-bottom: 0; flex: 1; min-width: 120px; }
+
+.score-display {
+  display: none;
+  text-align: center;
+  padding: 14px;
+  background: #4A6FA5;
+  color: #fff;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.quiz-item {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.quiz-item .q-number {
+  display: inline-block;
+  background: #4A6FA5;
+  color: #fff;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.quiz-item .q-text { font-size: 0.92rem; line-height: 1.6; margin-bottom: 10px; }
+.quiz-item .choices label {
+  display: block;
+  padding: 7px 10px;
+  margin-bottom: 3px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-size: 0.88rem;
+}
+.quiz-item .choices label:hover { background: #f0f4ff; }
+.quiz-item .choices input[type="radio"] { margin-right: 6px; accent-color: #D97757; }
+.quiz-item .explanation {
+  display: none;
+  margin-top: 10px;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+.quiz-item.correct { border: 2px solid #27AE60; }
+.quiz-item.correct .explanation { display: block; background: #eafaf1; color: #27AE60; }
+.quiz-item.incorrect { border: 2px solid #E74C3C; }
+.quiz-item.incorrect .explanation { display: block; background: #fdedec; color: #c0392b; }
+.result-icon { display: none; font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+.quiz-item.correct .result-icon { display: block; color: #27AE60; }
+.quiz-item.incorrect .result-icon { display: block; color: #E74C3C; }
+
+.quiz-buttons { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
+/* Utility */
+.text-center { text-align: center; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mb-12 { margin-bottom: 12px; }
+.hidden { display: none; }
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tag-orange { background: #fdf0eb; color: #D97757; }
+.tag-blue { background: #ebf5fb; color: #4A6FA5; }
+.tag-green { background: #eafaf1; color: #27AE60; }
+
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: #aaa;
+  font-size: 0.9rem;
+}
+
+/* === Moon phase simulator === */
+.moon-sim-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 600px) { .moon-sim-wrap { grid-template-columns: 1fr; } }
+.moon-sim-wrap canvas { width: 100%; max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #0b1220; }
+.moon-phase-label {
+  text-align: center;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4A6FA5;
+}
+.moon-info-table { width: 100%; font-size: 0.85rem; }
+.moon-info-table td { padding: 4px 8px; border-bottom: 1px solid #eee; }
+.moon-info-table td:first-child { color: #888; width: 40%; }
+.moon-info-table td:last-child { font-weight: 600; color: #333; }
+
+/* === Cube cross-section === */
+.cube-sim-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+@media (max-width: 700px) { .cube-sim-wrap { grid-template-columns: 1fr; } }
+.cube-sim-wrap canvas { width: 100%; max-width: 100%; border: 1px solid #ddd; border-radius: 8px; background: #fafbfd; }
+.cube-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.cube-preset-grid button {
+  padding: 8px 6px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: #555;
+}
+.cube-preset-grid button.active {
+  border-color: #D97757;
+  background: #fdf0eb;
+  color: #D97757;
+  font-weight: 700;
+}
+
+/* === Planner v2 === */
+.subject-card {
+  border: 1px solid #e0e0e0;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: #fafbfd;
+}
+.subject-card .subject-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.subject-card h4 { font-size: 0.92rem; margin: 0; }
+.subject-card .mini-form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.subject-card .mini-form-grid input {
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+.subject-card .unit-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.subject-card .unit-row input {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+.subject-card .unit-row .unit-pages {
+  max-width: 80px;
+}
+.subject-card .remove-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 0 6px;
+}
+.subject-card .remove-btn:hover { color: #E74C3C; }
+.subject-card .add-unit-btn {
+  background: none;
+  border: 1px dashed #bbb;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  color: #666;
+  cursor: pointer;
+  font-family: inherit;
+}
+.weekday-hours-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 4px;
+}
+.weekday-hours-grid .day-cell {
+  text-align: center;
+}
+.weekday-hours-grid .day-cell label { font-size: 0.75rem; display: block; margin-bottom: 2px; color: #666; }
+.weekday-hours-grid .day-cell input {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+  font-family: inherit;
+}
+.daily-tasks-grouped {
+  max-height: 600px;
+  overflow-y: auto;
+}
+.daily-group {
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 8px;
+  background: #fff;
+}
+.daily-group .date-head {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  font-size: 0.86rem;
+  color: #4A6FA5;
+  margin-bottom: 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #f0f0f0;
+}
+.daily-group .date-head .hours-badge {
+  font-size: 0.75rem;
+  color: #888;
+  font-weight: 500;
+}
+.daily-group ul { list-style: none; }
+.daily-group ul li {
+  padding: 4px 0;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.daily-group ul li .subject-tag {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.st-math { background: #ebf5fb; color: #3498DB; }
+.st-jpn { background: #fdedec; color: #E74C3C; }
+.st-sci { background: #eafaf1; color: #27AE60; }
+.st-soc { background: #fef9e7; color: #F39C12; }
+.st-eng { background: #f4ecf7; color: #8E44AD; }
+
+/* === Analysis v2 === */
+.test-selector-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.test-tab-btn {
+  padding: 6px 12px;
+  border: 2px solid #e0e0e0;
+  background: #fff;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  cursor: pointer;
+  font-family: inherit;
+  color: #555;
+}
+.test-tab-btn.active {
+  border-color: #D97757;
+  background: #fdf0eb;
+  color: #D97757;
+  font-weight: 700;
+}
+.unit-detail-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+.unit-detail-table th, .unit-detail-table td {
+  border: 1px solid #e0e0e0;
+  padding: 5px 8px;
+  text-align: center;
+}
+.unit-detail-table th { background: #f5f5f5; }
+.unit-detail-table .diff-pos { color: #27AE60; font-weight: 700; }
+.unit-detail-table .diff-neg { color: #E74C3C; font-weight: 700; }
+.unit-row-group td {
+  background: #f8f9fc;
+  font-weight: 700;
+  text-align: left;
+  color: #4A6FA5;
+}
+.subject-score-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.subject-score-card {
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+}
+.subject-score-card .subj-name { font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; }
+.subject-score-card .score-big { font-size: 1.6rem; font-weight: 800; }
+.subject-score-card .hensachi { font-size: 0.78rem; color: #666; margin-top: 2px; }
+
+.test-template-item {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #fafbfd;
+}
+.test-template-item .template-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.test-template-item h4 { font-size: 0.9rem; margin: 0; }
+.unit-definer {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.unit-definer input {
+  padding: 4px 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+.score-entry-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 4px;
+  align-items: center;
+  padding: 3px 0;
+  font-size: 0.82rem;
+}
+.score-entry-grid input {
+  padding: 4px 6px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  text-align: center;
+  font-family: inherit;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span>AI x 学習革命</span> デモアプリ</h1>
+  <div class="subtitle">Claudeが作った学習サポートツール -- 自由にお使いください</div>
+</div>
+
+<div class="tab-bar">
+  <button class="active" onclick="switchTab(0)">教材デモ</button>
+  <button onclick="switchTab(1)">学習プラン</button>
+  <button onclick="switchTab(2)">成績分析</button>
+  <button onclick="switchTab(3)">練習問題</button>
+</div>
+
+<!-- ========== Tab 1: Interactive Learning Demo ========== -->
+<div class="tab-content active" id="tab0">
+  <div class="demo-switcher">
+    <button class="active" onclick="switchDemo(0)">意思表示の効果</button>
+    <button onclick="switchDemo(1)">行政行為の分類</button>
+    <button onclick="switchDemo(2)">制限行為能力者</button>
+  </div>
+
+  <div class="demo-panel active" id="demo0">
+    <div class="prompt-box">
+      <div class="label">Claudeにこう聞きました:</div>
+      <div class="text">「意思表示（心裡留保・虚偽表示・錯誤・詐欺・強迫）の効果と第三者保護を、選んで比較できる教材にして」</div>
+    </div>
+    <div class="card">
+      <h3>意思表示の効果 比較ツール</h3>
+      <div id="ishiBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+      <div class="formula-display" id="ishiDetail"></div>
+    </div>
+    <div class="card">
+      <h3>このデモのポイント</h3>
+      <ul style="list-style:none;font-size:0.88rem;line-height:2">
+        <li>-- 「無効」と「取消し」の違い、第三者保護の有無が得点の分かれ目</li>
+        <li>-- 錯誤・詐欺・強迫は「取消し」。虚偽表示は無効、心裡留保は原則有効</li>
+        <li>-- 第三者保護の「善意」と「善意無過失」の差に注意</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="demo-panel" id="demo1">
+    <div class="prompt-box">
+      <div class="label">Claudeにこう聞きました:</div>
+      <div class="text">「行政行為の分類を、クリックで説明が出る樹形図にして」</div>
+    </div>
+    <div class="card">
+      <h3>行政行為の分類ツリー</h3>
+      <div id="gyoseiTree"></div>
+      <div class="formula-display" id="gyoseiDetail">項目をクリックすると説明が表示されます。</div>
+    </div>
+  </div>
+
+  <div class="demo-panel" id="demo2">
+    <div class="prompt-box">
+      <div class="label">Claudeにこう聞きました:</div>
+      <div class="text">「制限行為能力者の種類ごとに、取消しの可否と保護者を一覧にして」</div>
+    </div>
+    <div class="card">
+      <h3>制限行為能力者 早わかり</h3>
+      <div id="seigenBtns" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+      <div class="formula-display" id="seigenDetail"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Tab 2: Study Planner ========== -->
+<div class="tab-content" id="tab1">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「11月の行政書士試験に向けて、学習計画を立てて」</div>
+  </div>
+
+  <div class="card" id="plannerForm">
+    <h3>基本情報</h3>
+    <div class="form-row">
+      <div class="form-group">
+        <label>お名前（ニックネーム可）</label>
+        <input type="text" id="studentName" placeholder="例: 学習太郎">
+      </div>
+      <div class="form-group">
+        <label>学習状況</label>
+        <select id="studentGrade">
+          <option value="beginner">初学者（1年目）</option>
+          <option value="intermediate" selected>学習中（基礎は一巡）</option>
+          <option value="retry">再受験</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>学習開始日</label>
+        <input type="date" id="planStartDate">
+      </div>
+      <div class="form-group">
+        <label>終了日（受験日・目標日）</label>
+        <input type="date" id="planEndDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>受験目標（任意）</label>
+      <input type="text" id="targetSchool" placeholder="例: 2026年度 行政書士試験 合格">
+    </div>
+
+    <h3 style="margin-top:14px">曜日ごとの自主学習時間（時間）</h3>
+    <div class="weekday-hours-grid">
+      <div class="day-cell"><label>月</label><input type="number" id="wh_1" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>火</label><input type="number" id="wh_2" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>水</label><input type="number" id="wh_3" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>木</label><input type="number" id="wh_4" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>金</label><input type="number" id="wh_5" min="0" max="12" step="0.5" value="2"></div>
+      <div class="day-cell"><label>土</label><input type="number" id="wh_6" min="0" max="12" step="0.5" value="4"></div>
+      <div class="day-cell"><label>日</label><input type="number" id="wh_0" min="0" max="12" step="0.5" value="4"></div>
+    </div>
+
+    <h3 style="margin-top:14px">科目ごとのテキスト・単元</h3>
+    <div id="subjectCardsHolder">
+      <!-- filled by JS based on SUBJ_INFO -->
+    </div>
+    <div style="font-size:0.78rem;color:#888;margin-bottom:8px">
+      ※ 各単元にページ数を入れると、終了日まで均等に配分された日別タスクが自動生成されます
+    </div>
+
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="generatePlan()">学習プランを作成</button>
+    </div>
+  </div>
+
+  <div class="generated-schedule" id="generatedPlan">
+    <div class="countdown-banner">
+      <div class="days" id="countdownDays">--</div>
+      <div class="label-text"><span id="studentNameDisplay"></span>の<span id="targetSchoolDisplay"></span>目標日まであと<span id="countdownText">--</span>日</div>
+    </div>
+
+    <div class="card">
+      <h3>科目別 学習ペース</h3>
+      <div id="subjectPaceSummary" style="font-size:0.85rem;line-height:1.8"></div>
+    </div>
+
+    <div class="card">
+      <h3>今日の学習タスク</h3>
+      <ul class="task-list" id="dailyTasks"></ul>
+    </div>
+
+    <div class="card">
+      <h3>週間カレンダー（直近2週間）</h3>
+      <div class="daily-tasks-grouped" id="dailyTasksGrouped"></div>
+    </div>
+
+    <div class="card">
+      <h3>学習のポイント</h3>
+      <ul id="studyTips" style="list-style:none;font-size:0.88rem;line-height:2"></ul>
+    </div>
+
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-sm btn-outline" onclick="editPlan()">設定を変更</button>
+      <button class="btn btn-sm btn-danger" onclick="clearPlan()">プランを削除</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Tab 3: Score Tracker (v2) ========== -->
+<div class="tab-content" id="tab2">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「模試の帳票から、科目別・論点別に得点と偏差値を分析できるようにして。同じ模試を10回まで記録できるように」</div>
+  </div>
+
+  <!-- Step 1: Define test template -->
+  <div class="card">
+    <h3>1. テストの種類（テンプレート）を選ぶ</h3>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <select id="testTemplateSelect" onchange="onTemplateChange()" style="flex:1;min-width:180px;padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-family:inherit">
+        <option value="">（新しいテンプレートを作る）</option>
+      </select>
+      <button class="btn btn-sm btn-outline" onclick="newTemplate()">新規作成</button>
+      <button class="btn btn-sm btn-danger" id="deleteTemplateBtn" onclick="deleteTemplate()" style="display:none">このテンプレートを削除</button>
+    </div>
+
+    <div id="templateEditor" style="display:none">
+      <div class="form-row mb-12">
+        <div class="form-group">
+          <label>模試名（例: LEC/TAC/伊藤塾の公開模試など）</label>
+          <input type="text" id="templateName" placeholder="例: LEC 全日本行政書士公開模試">
+        </div>
+        <div class="form-group">
+          <label>満点 (共通)</label>
+          <input type="number" id="templateMaxScore" min="50" max="500" value="300">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>科目（チェックした科目ごとに単元と大問を登録できます）</label>
+        <div class="checkbox-group" id="templateSubjects">
+          <label><input type="checkbox" value="gyosei" checked> 行政法</label>
+          <label><input type="checkbox" value="minpo" checked> 民法</label>
+          <label><input type="checkbox" value="kenpo" checked> 憲法</label>
+          <label><input type="checkbox" value="shoho"> 商法・会社法</label>
+          <label><input type="checkbox" value="kiso"> 基礎知識</label>
+        </div>
+      </div>
+      <div id="templateUnitsHolder"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" onclick="saveTemplate()">テンプレートを保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2: Enter test scores for this template -->
+  <div class="card" id="testEntryCard" style="display:none">
+    <h3>2. テスト結果を入力（最大10回）</h3>
+    <div class="test-selector-bar" id="testInstanceBar"></div>
+    <div id="testInstanceEditor"></div>
+    <div class="btn-row" style="justify-content:center">
+      <button class="btn btn-primary" onclick="saveCurrentInstance()">この回の結果を保存</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Analysis -->
+  <div id="analysisSection" class="hidden">
+    <div class="card">
+      <h3>科目別スコア（最新回）</h3>
+      <div class="subject-score-summary" id="subjectScoreSummary"></div>
+    </div>
+
+    <div class="card">
+      <h3>成績チャート</h3>
+      <div class="charts-row">
+        <div class="chart-box"><canvas id="radarChart"></canvas></div>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>単元・大問別の平均点 vs 生徒の点数</h3>
+      <div id="unitAnalysisHolder" style="overflow-x:auto"></div>
+    </div>
+
+    <div class="card">
+      <h3>学習アドバイス</h3>
+      <ul class="advice-list" id="adviceList"></ul>
+    </div>
+  </div>
+
+  <div id="noDataMessage" class="empty-state">
+    テンプレートを作ってテスト結果を入力すると、ここに分析が表示されます
+  </div>
+</div>
+
+<!-- ========== Tab 4: Quiz ========== -->
+<div class="tab-content" id="tab3">
+  <div class="prompt-box">
+    <div class="label">Claudeにこう聞きました:</div>
+    <div class="text">「苦手な論点に合わせた一問一答を出して。解説付きで」</div>
+  </div>
+
+  <div class="card">
+    <div class="quiz-config">
+      <div class="form-group">
+        <label>科目</label>
+        <select id="quizSubject">
+          <option value="gyosei">行政法</option>
+          <option value="minpo">民法</option>
+          <option value="kenpo">憲法</option>
+          <option value="shoho">商法・会社法</option>
+          <option value="kiso">基礎知識</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>分野</label>
+        <select id="quizTopic"></select>
+      </div>
+      <div class="form-group">
+        <label>難易度</label>
+        <select id="quizDifficulty">
+          <option value="basic">基本</option>
+          <option value="standard" selected>標準</option>
+          <option value="advanced">応用</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="generateQuiz()">出題</button>
+    </div>
+  </div>
+
+  <div class="score-display" id="quizScore"></div>
+  <div id="quizArea"></div>
+  <div class="quiz-buttons" id="quizButtons" style="display:none">
+    <button class="btn btn-primary" id="checkBtn" onclick="checkQuiz()">答え合わせ</button>
+    <button class="btn btn-secondary" id="retryBtn" style="display:none" onclick="generateQuiz()">別の問題</button>
+  </div>
+</div>
+
+<div class="footer">
+  Claudeが生成したデモアプリです / データはこの端末のみに保存されます
+</div>
+
+<script>
+// ==================== Global State ====================
+const STORAGE_KEY = 'aiStudyApp';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+const SUBJ_INFO = {
+  gyosei: { name: '行政法',       short: '行', cls: 'subj-math', tag: 'st-math', color: '#3498DB' },
+  minpo:  { name: '民法',         short: '民', cls: 'subj-jpn',  tag: 'st-jpn',  color: '#E74C3C' },
+  kenpo:  { name: '憲法',         short: '憲', cls: 'subj-sci',  tag: 'st-sci',  color: '#27AE60' },
+  shoho:  { name: '商法・会社法', short: '商', cls: 'subj-soc',  tag: 'st-soc',  color: '#F39C12' },
+  kiso:   { name: '基礎知識',     short: '基', cls: 'subj-eng',  tag: 'st-eng',  color: '#8E44AD' },
+};
+
+// ==================== Tab Switching ====================
+function switchTab(idx) {
+  document.querySelectorAll('.tab-bar button').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.tab-content').forEach((c,i) => c.classList.toggle('active', i===idx));
+  if (idx === 2) refreshAnalysis();
+  if (idx === 3) updateTopicOptions();
+}
+
+// ==================== Demo Switcher ====================
+function switchDemo(idx) {
+  document.querySelectorAll('.demo-switcher button').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.demo-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+  if (idx === 0) renderIshi();
+  if (idx === 1) renderGyoseiTree();
+  if (idx === 2) renderSeigen();
+}
+
+// ==================== Tab 0: 法律教材 ====================
+const ISHI_DATA = [
+  { key: '心裡留保', effect: '原則 有効', cls:'ok',   desc: '表意者が冗談等で本心と異なる意思表示をしても原則有効。ただし相手方が悪意・有過失なら無効（93条1項）。', third: 'その無効は善意の第三者に対抗できない（93条2項）' },
+  { key: '虚偽表示', effect: '無効',     cls:'ng',   desc: '相手方と通じてした虚偽の意思表示は無効（94条1項）。', third: '善意の第三者には無効を対抗できない（94条2項）' },
+  { key: '錯誤',     effect: '取消し',   cls:'warn', desc: '法律行為の目的及び取引上の社会通念に照らして重要な錯誤があれば取消し可（95条）。表意者に重過失があると原則取消し不可。', third: '善意無過失の第三者には取消しを対抗できない' },
+  { key: '詐欺',     effect: '取消し',   cls:'warn', desc: 'だまされてした意思表示は取消し可（96条1項）。', third: '善意無過失の第三者には取消しを対抗できない（96条3項）' },
+  { key: '強迫',     effect: '取消し',   cls:'warn', desc: '強迫されてした意思表示は取消し可（96条1項）。', third: '第三者が善意無過失でも取消しを対抗できる（強迫は保護が厚い）' },
+];
+function renderIshi() {
+  const wrap = document.getElementById('ishiBtns');
+  if (!wrap) return;
+  wrap.innerHTML = ISHI_DATA.map((d,i) =>
+    '<button class="ishi-btn" data-i="'+i+'" onclick="selectIshi('+i+')" style="padding:8px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;font-family:inherit;font-weight:600;cursor:pointer">'+d.key+'</button>'
+  ).join('');
+  selectIshi(0);
+}
+function selectIshi(i) {
+  const d = ISHI_DATA[i];
+  document.querySelectorAll('#ishiBtns .ishi-btn').forEach(b => {
+    const on = parseInt(b.dataset.i)===i;
+    b.style.background = on ? '#D97757' : '#fff';
+    b.style.color = on ? '#fff' : '#333';
+    b.style.borderColor = on ? '#D97757' : '#ddd';
+  });
+  const color = d.cls==='ok' ? '#27AE60' : d.cls==='ng' ? '#C0392B' : '#D97757';
+  document.getElementById('ishiDetail').innerHTML =
+    '<div style="font-size:1.1rem;font-weight:700;color:'+color+';margin-bottom:6px">'+d.key+' → '+d.effect+'</div>'+
+    '<div style="font-size:0.9rem;line-height:1.7;margin-bottom:8px">'+d.desc+'</div>'+
+    '<div style="font-size:0.85rem;background:#F0F4FF;border-left:3px solid #4A6FA5;padding:6px 10px;border-radius:0 6px 6px 0"><strong>第三者保護:</strong> '+d.third+'</div>';
+}
+
+const GYOSEI_TREE = [
+  { label: '法律行為的行政行為', children: [
+    { label: '命令的行為（下命・禁止・許可・免除）', desc: '国民に義務を課す/解除する行為。例: 営業許可は「一般的禁止の解除」、課税処分は「下命」。' },
+    { label: '形成的行為（特許・認可・代理）', desc: '権利や法律関係を発生・変更させる行為。例: 公益法人設立の認可、道路占用の特許。' },
+  ]},
+  { label: '準法律行為的行政行為', children: [
+    { label: '確認・公証・通知・受理', desc: '行政庁の判断や事実を表示する行為。例: 選挙人名簿への登録は「公証」、当選人の決定は「確認」。' },
+  ]},
+];
+function renderGyoseiTree() {
+  const wrap = document.getElementById('gyoseiTree');
+  if (!wrap) return;
+  let html = '';
+  GYOSEI_TREE.forEach((g, gi) => {
+    html += '<div style="margin-bottom:8px"><div style="font-weight:700;color:#4A6FA5;margin-bottom:4px">'+g.label+'</div>';
+    g.children.forEach((c, ci) => {
+      html += '<button onclick="showGyosei('+gi+','+ci+')" style="display:block;width:100%;text-align:left;padding:8px 12px;margin:4px 0;border:1px solid #eee;border-radius:8px;background:#fff;font-family:inherit;cursor:pointer">'+c.label+'</button>';
+    });
+    html += '</div>';
+  });
+  wrap.innerHTML = html;
+}
+function showGyosei(gi, ci) {
+  const c = GYOSEI_TREE[gi].children[ci];
+  document.getElementById('gyoseiDetail').innerHTML = '<div style="font-weight:700;margin-bottom:6px;color:#D97757">'+c.label+'</div><div style="font-size:0.9rem;line-height:1.7">'+c.desc+'</div>';
+}
+
+const SEIGEN_DATA = [
+  { key:'未成年者',     hogosha:'親権者・未成年後見人', cancel:'法定代理人の同意なくした契約は取消し可（例外: 単に利益を得る行為、処分を許された財産の処分等）', rei:'18歳未満が高額商品を単独購入 → 取消し可' },
+  { key:'成年被後見人', hogosha:'成年後見人',           cancel:'原則すべて取消し可（日用品の購入等の日常生活行為は除く）。後見人は代理で行う', rei:'判断能力を欠く常況の人の契約 → 原則取消し可' },
+  { key:'被保佐人',     hogosha:'保佐人',               cancel:'重要な財産行為（借財・保証・不動産売買等／13条1項列挙）は保佐人の同意が必要。なければ取消し可', rei:'同意なく不動産を売却 → 取消し可' },
+  { key:'被補助人',     hogosha:'補助人',               cancel:'家庭裁判所が定めた特定の行為のみ補助人の同意が必要。なければ取消し可', rei:'審判で定めた行為を同意なく実行 → 取消し可' },
+];
+function renderSeigen() {
+  const wrap = document.getElementById('seigenBtns');
+  if (!wrap) return;
+  wrap.innerHTML = SEIGEN_DATA.map((d,i) =>
+    '<button class="seigen-btn" data-i="'+i+'" onclick="selectSeigen('+i+')" style="padding:8px 14px;border:1px solid #ddd;border-radius:8px;background:#fff;font-family:inherit;font-weight:600;cursor:pointer">'+d.key+'</button>'
+  ).join('');
+  selectSeigen(0);
+}
+function selectSeigen(i) {
+  const d = SEIGEN_DATA[i];
+  document.querySelectorAll('#seigenBtns .seigen-btn').forEach(b => {
+    const on = parseInt(b.dataset.i)===i;
+    b.style.background = on ? '#D97757' : '#fff';
+    b.style.color = on ? '#fff' : '#333';
+    b.style.borderColor = on ? '#D97757' : '#ddd';
+  });
+  document.getElementById('seigenDetail').innerHTML =
+    '<div style="font-size:1.05rem;font-weight:700;color:#D97757;margin-bottom:6px">'+d.key+'</div>'+
+    '<table class="moon-info-table"><tr><td>保護者</td><td>'+d.hogosha+'</td></tr>'+
+    '<tr><td>取消しの範囲</td><td>'+d.cancel+'</td></tr>'+
+    '<tr><td>具体例</td><td>'+d.rei+'</td></tr></table>';
+}
+
+
+// ==================== Tab 2: Study Planner (v2) ====================
+function buildSubjectCards() {
+  const holder = document.getElementById('subjectCardsHolder');
+  const state = loadState();
+  const saved = (state.plan && state.plan.subjectData) || {};
+
+  holder.innerHTML = Object.keys(SUBJ_INFO).map(s => {
+    const info = SUBJ_INFO[s];
+    const data = saved[s] || { enabled: !['shoho','kiso'].includes(s), texts: [] };
+    return '<div class="subject-card">' +
+      '<div class="subject-header">' +
+      '<h4><label><input type="checkbox" class="subj-enable" data-subj="' + s + '" ' + (data.enabled ? 'checked' : '') + '> ' + info.name + '</label></h4>' +
+      '<button class="add-unit-btn" onclick="addTextBlock(\'' + s + '\')">+ テキスト追加</button>' +
+      '</div>' +
+      '<div id="textBlocks_' + s + '"></div>' +
+      '</div>';
+  }).join('');
+
+  Object.keys(SUBJ_INFO).forEach(s => {
+    const data = saved[s];
+    if (data && data.texts && data.texts.length > 0) {
+      data.texts.forEach(t => addTextBlock(s, t));
+    }
+  });
+}
+
+let _textBlockCounter = 0;
+
+function addTextBlock(subj, seed) {
+  const container = document.getElementById('textBlocks_' + subj);
+  if (!container) return;
+  _textBlockCounter++;
+  const id = 'tb_' + subj + '_' + _textBlockCounter;
+  const div = document.createElement('div');
+  div.className = 'subject-card';
+  div.style.background = '#fff';
+  div.style.marginBottom = '6px';
+  div.dataset.subj = subj;
+  div.dataset.blockId = id;
+
+  const name = seed ? seed.name : '';
+  const totalPages = seed ? seed.totalPages : '';
+  const units = seed && seed.units ? seed.units : [];
+
+  div.innerHTML =
+    '<div class="mini-form-grid">' +
+      '<input type="text" class="tb-name" placeholder="テキスト名（例: 予習シリーズ算数5年）" value="' + escapeHtml(name) + '">' +
+      '<input type="number" class="tb-total" placeholder="総ページ" min="1" value="' + (totalPages || '') + '">' +
+      '<button class="remove-btn" onclick="this.closest(\'.subject-card\').remove()">×</button>' +
+    '</div>' +
+    '<div class="tb-units"></div>' +
+    '<button class="add-unit-btn" onclick="addUnitRow(this.previousElementSibling)">+ 単元追加</button>';
+  container.appendChild(div);
+
+  const unitsWrap = div.querySelector('.tb-units');
+  if (units.length) {
+    units.forEach(u => addUnitRow(unitsWrap, u));
+  } else {
+    addUnitRow(unitsWrap);
+  }
+}
+
+function addUnitRow(wrap, seed) {
+  const row = document.createElement('div');
+  row.className = 'unit-row';
+  row.innerHTML =
+    '<input type="text" class="u-name" placeholder="単元名（例: 比と比の値）" value="' + (seed ? escapeHtml(seed.name) : '') + '">' +
+    '<input type="number" class="u-pages unit-pages" placeholder="ページ数" min="1" value="' + (seed ? seed.pages : '') + '">' +
+    '<button class="remove-btn" onclick="this.closest(\'.unit-row\').remove()">×</button>';
+  wrap.appendChild(row);
+}
+
+function collectPlanForm() {
+  const plan = {
+    name: document.getElementById('studentName').value || 'お子さん',
+    grade: document.getElementById('studentGrade').value,
+    startDate: document.getElementById('planStartDate').value,
+    endDate: document.getElementById('planEndDate').value,
+    school: document.getElementById('targetSchool').value,
+    weekdayHours: {},
+    subjectData: {}
+  };
+  for (let d = 0; d < 7; d++) {
+    plan.weekdayHours[d] = parseFloat(document.getElementById('wh_' + d).value) || 0;
+  }
+  document.querySelectorAll('.subj-enable').forEach(cb => {
+    const s = cb.dataset.subj;
+    plan.subjectData[s] = { enabled: cb.checked, texts: [] };
+  });
+  document.querySelectorAll('#subjectCardsHolder .subject-card[data-block-id]').forEach(div => {
+    const s = div.dataset.subj;
+    if (!plan.subjectData[s]) plan.subjectData[s] = { enabled: true, texts: [] };
+    const tb = {
+      name: div.querySelector('.tb-name').value,
+      totalPages: parseInt(div.querySelector('.tb-total').value) || 0,
+      units: []
+    };
+    div.querySelectorAll('.unit-row').forEach(ur => {
+      const name = ur.querySelector('.u-name').value;
+      const pages = parseInt(ur.querySelector('.u-pages').value) || 0;
+      if (name || pages) tb.units.push({ name, pages });
+    });
+    if (tb.name || tb.totalPages || tb.units.length) plan.subjectData[s].texts.push(tb);
+  });
+  return plan;
+}
+
+function generatePlan() {
+  const plan = collectPlanForm();
+  if (!plan.startDate || !plan.endDate) { alert('開始日と終了日を入力してください'); return; }
+  if (new Date(plan.startDate) >= new Date(plan.endDate)) { alert('開始日は終了日より前にしてください'); return; }
+  const anyEnabled = Object.values(plan.subjectData).some(d => d.enabled);
+  if (!anyEnabled) { alert('科目を1つ以上選択してください'); return; }
+  plan.created = new Date().toISOString();
+  const state = loadState();
+  state.plan = plan;
+  saveState(state);
+  renderPlan(plan);
+}
+
+function renderPlan(plan) {
+  document.getElementById('plannerForm').style.display = 'none';
+  document.getElementById('generatedPlan').classList.add('visible');
+
+  const end = new Date(plan.endDate);
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const diff = Math.max(0, Math.ceil((end - today) / (1000*60*60*24)));
+  document.getElementById('countdownDays').textContent = diff;
+  document.getElementById('countdownText').textContent = diff;
+  document.getElementById('studentNameDisplay').textContent = plan.name;
+  document.getElementById('targetSchoolDisplay').textContent = plan.school ? plan.school + ' ' : '';
+
+  const schedule = computeSchedule(plan);
+  buildSubjectPaceSummary(plan, schedule);
+  buildDailyTasksV2(plan, schedule);
+  buildTasksGrouped(schedule);
+  buildStudyTips(plan);
+}
+
+function computeSchedule(plan) {
+  // Returns { [dateStr]: [ { subj, text, unit, pagesFrom, pagesTo } ] }
+  const start = new Date(plan.startDate); start.setHours(0,0,0,0);
+  const end = new Date(plan.endDate); end.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Enumerate study days from today or start (whichever later) through end
+  const begin = start > today ? start : today;
+  const days = [];
+  for (let d = new Date(begin); d <= end; d = new Date(d.getTime() + 86400000)) {
+    const dow = d.getDay();
+    const hours = plan.weekdayHours[dow] || 0;
+    if (hours > 0) days.push({ date: new Date(d), hours, dow });
+  }
+
+  const totalHours = days.reduce((s, d) => s + d.hours, 0);
+  if (totalHours <= 0) return {};
+
+  // For each (subj, text, unit), total pages = unit.pages
+  // Estimate hours per page: 0.15h (~9min) base
+  const HOURS_PER_PAGE = 0.18;
+
+  // Build unit pool per subject
+  const subjPool = {};
+  Object.keys(plan.subjectData).forEach(s => {
+    const d = plan.subjectData[s];
+    if (!d.enabled) return;
+    subjPool[s] = [];
+    (d.texts || []).forEach(t => {
+      (t.units || []).forEach(u => {
+        if (u.pages > 0) subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: u.name || '単元', pages: u.pages });
+      });
+      // If text has totalPages but no units, treat whole text as one unit
+      if ((!t.units || t.units.filter(u => u.pages > 0).length === 0) && t.totalPages > 0) {
+        subjPool[s].push({ text: t.name || SUBJ_INFO[s].name, unit: '全範囲', pages: t.totalPages });
+      }
+    });
+  });
+
+  // Subject total hours (sum pages * rate)
+  const subjHours = {};
+  let grandTotal = 0;
+  Object.keys(subjPool).forEach(s => {
+    const h = subjPool[s].reduce((sum, u) => sum + u.pages * HOURS_PER_PAGE, 0);
+    subjHours[s] = h;
+    grandTotal += h;
+  });
+
+  // Fallback: if no units entered, distribute evenly across enabled subjects
+  const enabled = Object.keys(plan.subjectData).filter(s => plan.subjectData[s].enabled);
+  if (grandTotal <= 0 && enabled.length > 0) {
+    enabled.forEach(s => { subjHours[s] = totalHours / enabled.length; subjPool[s] = subjPool[s] || [{ text: SUBJ_INFO[s].name, unit: '総合演習', pages: Math.ceil((totalHours / enabled.length) / HOURS_PER_PAGE) }]; });
+    grandTotal = totalHours;
+  }
+
+  // Scale: if student time < required, warn in tips; if > required, we still fit by stretching slots
+  const scale = grandTotal > 0 ? Math.min(1, totalHours / grandTotal) : 1;
+
+  // Build a flat queue per subject of "page units" of size 2 pages (so tasks are bite-sized)
+  const PAGES_PER_TASK = 2;
+  const queues = {};
+  Object.keys(subjPool).forEach(s => {
+    queues[s] = [];
+    subjPool[s].forEach(u => {
+      let remaining = u.pages;
+      let pageStart = 1;
+      while (remaining > 0) {
+        const chunk = Math.min(PAGES_PER_TASK, remaining);
+        queues[s].push({ subj: s, text: u.text, unit: u.unit, pagesFrom: pageStart, pagesTo: pageStart + chunk - 1, hours: chunk * HOURS_PER_PAGE });
+        pageStart += chunk;
+        remaining -= chunk;
+      }
+    });
+  });
+
+  // Carry-forward budgeting: each subject accumulates a small daily budget
+  // based on its share of the grand total, spread across all study days.
+  const avgDailyHours = totalHours / (days.length || 1);
+  const subjDaily = {};
+  Object.keys(queues).forEach(s => {
+    subjDaily[s] = days.length > 0 ? subjHours[s] / days.length : 0;
+  });
+  const carry = {};
+  Object.keys(queues).forEach(s => carry[s] = 0);
+
+  const schedule = {};
+  days.forEach((dayInfo, dayIdx) => {
+    const key = isoDate(dayInfo.date);
+    schedule[key] = [];
+    const avail = dayInfo.hours;
+    const dayRatio = avgDailyHours > 0 ? avail / avgDailyHours : 1;
+    // Accumulate budget per subject
+    Object.keys(queues).forEach(s => {
+      carry[s] += subjDaily[s] * dayRatio;
+    });
+
+    let usedH = 0;
+    // Order subjects by accumulated budget (higher first)
+    const sortSubjects = () => Object.keys(queues)
+      .filter(s => queues[s].length > 0)
+      .sort((a, b) => carry[b] - carry[a]);
+
+    let safety = 0;
+    while (safety++ < 50) {
+      const candidates = sortSubjects();
+      if (candidates.length === 0) break;
+      const s = candidates[0];
+      const next = queues[s][0];
+      if (!next) break;
+      // Stop if: budget not enough OR day is full
+      if (carry[s] < next.hours * 0.9) break;
+      if (usedH + next.hours > avail + 0.15) break;
+      queues[s].shift();
+      schedule[key].push(next);
+      carry[s] -= next.hours;
+      usedH += next.hours;
+    }
+  });
+
+  // Any leftover tasks (if time ran out) — append to last day
+  const remainingTasks = [];
+  Object.keys(queues).forEach(s => remainingTasks.push(...queues[s]));
+  if (remainingTasks.length > 0 && days.length > 0) {
+    const lastKey = isoDate(days[days.length - 1].date);
+    schedule[lastKey] = schedule[lastKey].concat(remainingTasks);
+  }
+
+  return schedule;
+}
+
+function isoDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return y + '-' + m + '-' + day;
+}
+
+function buildSubjectPaceSummary(plan, schedule) {
+  const el = document.getElementById('subjectPaceSummary');
+  const perSubj = {};
+  Object.values(schedule).forEach(list => {
+    list.forEach(t => {
+      if (!perSubj[t.subj]) perSubj[t.subj] = { pages: 0, hours: 0, texts: new Set() };
+      perSubj[t.subj].pages += (t.pagesTo - t.pagesFrom + 1);
+      perSubj[t.subj].hours += t.hours;
+      perSubj[t.subj].texts.add(t.text);
+    });
+  });
+  const totalDays = Object.keys(schedule).length || 1;
+  el.innerHTML = Object.keys(SUBJ_INFO).map(s => {
+    const info = SUBJ_INFO[s];
+    const d = perSubj[s];
+    if (!d) return '';
+    const avgPages = (d.pages / totalDays).toFixed(1);
+    return '<div><span class="subject-tag ' + info.tag + '">' + info.short + '</span> <strong>' + info.name + '</strong>: ' +
+      d.pages + 'ページ / 約' + d.hours.toFixed(1) + '時間（1日あたり ' + avgPages + 'ページ）</div>';
+  }).filter(x=>x).join('');
+  if (!el.innerHTML) el.innerHTML = '<div style="color:#888">ページ数が未入力のため、日別タスクは基本的な内容で構成されます</div>';
+}
+
+function buildDailyTasksV2(plan, schedule) {
+  const ul = document.getElementById('dailyTasks');
+  const todayKey = isoDate(new Date());
+  const tasks = schedule[todayKey] || [];
+  if (tasks.length === 0) {
+    ul.innerHTML = '<li style="color:#888">今日の学習予定はありません（休息日 or 範囲外）</li>';
+    return;
+  }
+  const state = loadState();
+  const doneMap = (state.plan && state.plan.done && state.plan.done[todayKey]) || {};
+  ul.innerHTML = tasks.map((t, i) => {
+    const id = 'dt_' + i;
+    const info = SUBJ_INFO[t.subj];
+    const done = !!doneMap[i];
+    const pages = t.pagesFrom === t.pagesTo ? ('p.' + t.pagesFrom) : ('p.' + t.pagesFrom + '-' + t.pagesTo);
+    return '<li class="' + (done ? 'checked' : '') + '">' +
+      '<input type="checkbox" id="' + id + '" ' + (done ? 'checked' : '') + ' onchange="markTaskDone(\'' + todayKey + '\',' + i + ',this.checked)">' +
+      '<label for="' + id + '"><span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + escapeHtml(t.text) + ' / ' + escapeHtml(t.unit) + ' <strong>' + pages + '</strong> <span style="color:#888;font-size:0.78rem">(~' + Math.round(t.hours*60) + '分)</span></label>' +
+      '</li>';
+  }).join('');
+}
+
+function markTaskDone(dateKey, idx, done) {
+  const state = loadState();
+  if (!state.plan.done) state.plan.done = {};
+  if (!state.plan.done[dateKey]) state.plan.done[dateKey] = {};
+  state.plan.done[dateKey][idx] = done;
+  saveState(state);
+  const li = document.querySelectorAll('#dailyTasks li')[idx];
+  if (li) li.classList.toggle('checked', done);
+}
+
+function buildTasksGrouped(schedule) {
+  const holder = document.getElementById('dailyTasksGrouped');
+  const today = new Date(); today.setHours(0,0,0,0);
+  const limit = new Date(today.getTime() + 14 * 86400000);
+  const keys = Object.keys(schedule).filter(k => {
+    const d = new Date(k);
+    return d >= today && d <= limit;
+  }).sort();
+  if (keys.length === 0) {
+    holder.innerHTML = '<div style="color:#888">直近の予定はありません</div>';
+    return;
+  }
+  const dowJP = ['日','月','火','水','木','金','土'];
+  holder.innerHTML = keys.map(k => {
+    const tasks = schedule[k] || [];
+    const d = new Date(k);
+    const totalH = tasks.reduce((s,t)=>s+t.hours,0);
+    const dayLabel = (d.getMonth()+1) + '/' + d.getDate() + '（' + dowJP[d.getDay()] + '）';
+    return '<div class="daily-group">' +
+      '<div class="date-head">' + dayLabel + ' <span class="hours-badge">合計 ' + totalH.toFixed(1) + 'h</span></div>' +
+      '<ul>' + tasks.map(t => {
+        const info = SUBJ_INFO[t.subj];
+        const pages = t.pagesFrom === t.pagesTo ? ('p.' + t.pagesFrom) : ('p.' + t.pagesFrom + '-' + t.pagesTo);
+        return '<li><span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + escapeHtml(t.text) + ' <span style="color:#666">' + escapeHtml(t.unit) + '</span> <strong>' + pages + '</strong></li>';
+      }).join('') + '</ul></div>';
+  }).join('');
+}
+
+function buildStudyTips(plan) {
+  const tips = [];
+  const daysLeft = Math.ceil((new Date(plan.endDate) - new Date()) / (1000*60*60*24));
+  const weeklyHours = Object.values(plan.weekdayHours).reduce((a,b)=>a+b,0);
+
+  if (daysLeft > 180) tips.push('まだ時間に余裕があります。基礎固めを重点的に');
+  else if (daysLeft > 90) tips.push('基礎と応用をバランスよく。模試を受けて弱点を可視化しましょう');
+  else if (daysLeft > 30) tips.push('過去問演習を中心に。時間を計って本番を意識');
+  else tips.push('直前期は体調管理も重要。睡眠時間を確保');
+
+  tips.push('週合計 ' + weeklyHours + ' 時間のペース。無理のない設計か定期的に見直しを');
+
+  Object.keys(plan.subjectData).forEach(s => {
+    const d = plan.subjectData[s];
+    if (!d.enabled) return;
+    const hasUnits = d.texts.some(t => t.units && t.units.some(u => u.pages > 0));
+    if (!hasUnits) tips.push(SUBJ_INFO[s].name + ': テキスト・単元のページ数を入力すると、より正確な日別計画が立てられます');
+  });
+
+  document.getElementById('studyTips').innerHTML = tips.map(t => '<li>-- ' + escapeHtml(t) + '</li>').join('');
+}
+
+function editPlan() {
+  document.getElementById('plannerForm').style.display = 'block';
+  document.getElementById('generatedPlan').classList.remove('visible');
+}
+function clearPlan() {
+  if (!confirm('プランを削除しますか？')) return;
+  const state = loadState();
+  delete state.plan;
+  saveState(state);
+  document.getElementById('plannerForm').style.display = 'block';
+  document.getElementById('generatedPlan').classList.remove('visible');
+}
+
+// ==================== Tab 3: Analysis (v2) ====================
+// State: state.templates = [ { id, name, maxScore, subjects: {subjKey: { units: [{name, maxScore, problems:[{name, maxScore}]}] }}, instances: [ {id, date, avg: {subjKey: avgScore}, hensachi: {subjKey}, scores: { subjKey: { units: { unitName: { problems: { problemName: {avg, student} }, unitAvg, unitStudent } }, total: num } } } ] } ]
+
+let currentTemplateId = null;
+let currentInstanceIdx = 0;
+
+function getTemplates() {
+  const state = loadState();
+  return state.templates || [];
+}
+function saveTemplates(list) {
+  const state = loadState();
+  state.templates = list;
+  saveState(state);
+}
+function getCurrentTemplate() {
+  return getTemplates().find(t => t.id === currentTemplateId);
+}
+
+function refreshAnalysis() {
+  populateTemplateSelector();
+  if (!currentTemplateId) {
+    const list = getTemplates();
+    if (list.length > 0) {
+      currentTemplateId = list[0].id;
+      document.getElementById('testTemplateSelect').value = currentTemplateId;
+    }
+  }
+  onTemplateChange(true);
+}
+
+function populateTemplateSelector() {
+  const sel = document.getElementById('testTemplateSelect');
+  const list = getTemplates();
+  sel.innerHTML = '<option value="">（新しいテンプレートを作る）</option>' +
+    list.map(t => '<option value="' + t.id + '">' + escapeHtml(t.name) + '</option>').join('');
+  if (currentTemplateId) sel.value = currentTemplateId;
+}
+
+function onTemplateChange(fromRefresh) {
+  const sel = document.getElementById('testTemplateSelect');
+  const val = sel.value;
+  if (!val) {
+    currentTemplateId = null;
+    document.getElementById('templateEditor').style.display = 'none';
+    document.getElementById('testEntryCard').style.display = 'none';
+    document.getElementById('deleteTemplateBtn').style.display = 'none';
+    document.getElementById('analysisSection').classList.add('hidden');
+    document.getElementById('noDataMessage').classList.remove('hidden');
+    return;
+  }
+  currentTemplateId = val;
+  const tpl = getCurrentTemplate();
+  if (!tpl) return;
+  renderTemplateEditor(tpl);
+  document.getElementById('testEntryCard').style.display = 'block';
+  document.getElementById('deleteTemplateBtn').style.display = 'inline-block';
+  renderInstanceBar();
+  renderInstanceEditor();
+  refreshAnalysisCharts();
+}
+
+function newTemplate() {
+  currentTemplateId = null;
+  document.getElementById('testTemplateSelect').value = '';
+  document.getElementById('templateEditor').style.display = 'block';
+  document.getElementById('templateName').value = '';
+  document.getElementById('templateMaxScore').value = '300';
+  document.querySelectorAll('#templateSubjects input').forEach(cb => {
+    cb.checked = ['gyosei','minpo','kenpo'].includes(cb.value);
+    cb.onchange = renderTemplateUnitsHolder;
+  });
+  renderTemplateUnitsHolder();
+  document.getElementById('testEntryCard').style.display = 'none';
+  document.getElementById('deleteTemplateBtn').style.display = 'none';
+}
+
+function renderTemplateEditor(tpl) {
+  document.getElementById('templateEditor').style.display = 'block';
+  document.getElementById('templateName').value = tpl.name || '';
+  document.getElementById('templateMaxScore').value = tpl.maxScore || 100;
+  document.querySelectorAll('#templateSubjects input').forEach(cb => {
+    cb.checked = !!tpl.subjects[cb.value];
+    cb.onchange = renderTemplateUnitsHolder;
+  });
+  renderTemplateUnitsHolder(tpl);
+}
+
+function renderTemplateUnitsHolder(tpl) {
+  const holder = document.getElementById('templateUnitsHolder');
+  const enabled = Array.from(document.querySelectorAll('#templateSubjects input:checked')).map(c => c.value);
+  const cur = tpl && tpl.subjects ? tpl.subjects : {};
+  holder.innerHTML = enabled.map(s => {
+    const info = SUBJ_INFO[s];
+    const sData = cur[s] || { units: [] };
+    return '<div class="test-template-item">' +
+      '<div class="template-header"><h4>' + info.name + ' の単元・大問</h4>' +
+      '<button class="add-unit-btn" onclick="addTplUnit(\'' + s + '\')">+ 単元追加</button></div>' +
+      '<div id="tplUnits_' + s + '"></div>' +
+      '</div>';
+  }).join('');
+  enabled.forEach(s => {
+    const sData = cur[s] || { units: [] };
+    const units = sData.units || [];
+    if (units.length === 0) addTplUnit(s);
+    else units.forEach(u => addTplUnit(s, u));
+  });
+}
+
+function addTplUnit(subj, seed) {
+  const wrap = document.getElementById('tplUnits_' + subj);
+  if (!wrap) return;
+  const rowId = 'tplu_' + subj + '_' + Date.now() + '_' + Math.floor(Math.random()*1000);
+  const row = document.createElement('div');
+  row.style.marginBottom = '8px';
+  row.style.paddingBottom = '6px';
+  row.style.borderBottom = '1px dashed #ddd';
+  row.dataset.rowId = rowId;
+  const uName = seed ? seed.name : '';
+  const uMax = seed ? seed.maxScore : '';
+  row.innerHTML =
+    '<div class="unit-definer">' +
+      '<input class="u-name" type="text" placeholder="論点名（例: 行政手続法）" value="' + escapeHtml(uName) + '">' +
+      '<input class="u-max" type="number" placeholder="配点" min="0" value="' + (uMax || '') + '">' +
+      '<button class="add-unit-btn" type="button" onclick="addTplProblem(\'' + rowId + '\')">+ 大問追加</button>' +
+      '<button class="remove-btn" type="button" onclick="this.closest(\'div[data-row-id]\').remove()">×</button>' +
+    '</div>' +
+    '<div class="u-problems" style="margin-left:10px"></div>';
+  wrap.appendChild(row);
+  const probWrap = row.querySelector('.u-problems');
+  if (seed && seed.problems && seed.problems.length) {
+    seed.problems.forEach(p => addTplProblem(rowId, p));
+  }
+}
+
+function addTplProblem(rowId, seed) {
+  const row = document.querySelector('div[data-row-id="' + rowId + '"]');
+  if (!row) return;
+  const wrap = row.querySelector('.u-problems');
+  const pName = seed ? seed.name : '';
+  const pMax = seed ? seed.maxScore : '';
+  const div = document.createElement('div');
+  div.style.display = 'grid';
+  div.style.gridTemplateColumns = '1fr 80px auto';
+  div.style.gap = '4px';
+  div.style.marginBottom = '3px';
+  div.innerHTML =
+    '<input type="text" class="p-name" placeholder="設問名（例: 問8 聴聞）" style="padding:4px 6px;border:1px solid #ddd;border-radius:4px;font-size:0.78rem;font-family:inherit" value="' + escapeHtml(pName) + '">' +
+    '<input type="number" class="p-max" placeholder="配点" min="0" style="padding:4px 6px;border:1px solid #ddd;border-radius:4px;font-size:0.78rem;font-family:inherit;text-align:center" value="' + (pMax || '') + '">' +
+    '<button class="remove-btn" type="button" onclick="this.parentNode.remove()">×</button>';
+  wrap.appendChild(div);
+}
+
+function saveTemplate() {
+  const name = document.getElementById('templateName').value.trim();
+  if (!name) { alert('テンプレート名を入れてください'); return; }
+  const maxScore = parseInt(document.getElementById('templateMaxScore').value) || 100;
+  const subjects = {};
+  const enabled = Array.from(document.querySelectorAll('#templateSubjects input:checked')).map(c => c.value);
+  enabled.forEach(s => {
+    const units = [];
+    document.querySelectorAll('#tplUnits_' + s + ' div[data-row-id]').forEach(row => {
+      const uName = row.querySelector('.u-name').value.trim();
+      const uMax = parseInt(row.querySelector('.u-max').value) || 0;
+      if (!uName && uMax === 0) return;
+      const problems = [];
+      row.querySelectorAll('.u-problems > div').forEach(pdiv => {
+        const pn = pdiv.querySelector('.p-name').value.trim();
+        const pm = parseInt(pdiv.querySelector('.p-max').value) || 0;
+        if (pn || pm) problems.push({ name: pn, maxScore: pm });
+      });
+      units.push({ name: uName, maxScore: uMax, problems });
+    });
+    subjects[s] = { units };
+  });
+
+  const list = getTemplates();
+  let tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) {
+    tpl = { id: 'tpl_' + Date.now(), instances: [] };
+    list.push(tpl);
+    currentTemplateId = tpl.id;
+  }
+  tpl.name = name;
+  tpl.maxScore = maxScore;
+  tpl.subjects = subjects;
+  // Prune instances: remove subjects no longer in template
+  (tpl.instances || []).forEach(inst => {
+    Object.keys(inst.scores || {}).forEach(s => { if (!tpl.subjects[s]) delete inst.scores[s]; });
+  });
+  saveTemplates(list);
+  alert('テンプレートを保存しました');
+  populateTemplateSelector();
+  document.getElementById('testTemplateSelect').value = currentTemplateId;
+  onTemplateChange();
+}
+
+function deleteTemplate() {
+  if (!confirm('このテンプレートと、中のすべてのテスト結果を削除します。よろしいですか？')) return;
+  const list = getTemplates().filter(t => t.id !== currentTemplateId);
+  saveTemplates(list);
+  currentTemplateId = null;
+  currentInstanceIdx = 0;
+  refreshAnalysis();
+}
+
+function renderInstanceBar() {
+  const tpl = getCurrentTemplate();
+  const bar = document.getElementById('testInstanceBar');
+  const n = (tpl.instances || []).length;
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    html += '<button class="test-tab-btn ' + (i === currentInstanceIdx ? 'active' : '') + '" onclick="selectInstance(' + i + ')">第' + (i+1) + '回 ' + (tpl.instances[i].date || '') + '</button>';
+  }
+  if (n < 10) {
+    html += '<button class="test-tab-btn" onclick="addInstance()" style="border-style:dashed">+ 新しい回</button>';
+  }
+  bar.innerHTML = html;
+}
+
+function addInstance() {
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) return;
+  if (!tpl.instances) tpl.instances = [];
+  if (tpl.instances.length >= 10) { alert('最大10回までです'); return; }
+  const newInst = { id: 'inst_' + Date.now(), date: isoDate(new Date()), scores: {} };
+  Object.keys(tpl.subjects).forEach(s => {
+    newInst.scores[s] = { units: {} };
+    (tpl.subjects[s].units || []).forEach(u => {
+      newInst.scores[s].units[u.name] = { unitAvg: null, unitStudent: null, problems: {} };
+      (u.problems || []).forEach(p => {
+        newInst.scores[s].units[u.name].problems[p.name] = { avg: null, student: null };
+      });
+    });
+  });
+  tpl.instances.push(newInst);
+  saveTemplates(list);
+  currentInstanceIdx = tpl.instances.length - 1;
+  renderInstanceBar();
+  renderInstanceEditor();
+}
+
+function selectInstance(idx) {
+  currentInstanceIdx = idx;
+  renderInstanceBar();
+  renderInstanceEditor();
+}
+
+function renderInstanceEditor() {
+  const tpl = getCurrentTemplate();
+  const editor = document.getElementById('testInstanceEditor');
+  if (!tpl.instances || tpl.instances.length === 0) {
+    editor.innerHTML = '<div style="color:#888;padding:10px">「+ 新しい回」を押して1回目の結果を入力してください</div>';
+    return;
+  }
+  const inst = tpl.instances[currentInstanceIdx];
+  if (!inst) { editor.innerHTML = ''; return; }
+
+  let html = '<div class="form-row mb-12">' +
+    '<div class="form-group"><label>テスト実施日</label><input type="date" id="instDate" value="' + (inst.date || '') + '"></div>' +
+    '<div class="form-group"><label>　</label><button class="btn btn-sm btn-danger" onclick="deleteInstance()">この回を削除</button></div>' +
+    '</div>';
+
+  Object.keys(tpl.subjects).forEach(s => {
+    const info = SUBJ_INFO[s];
+    const subjData = tpl.subjects[s];
+    html += '<div class="test-template-item">' +
+      '<div class="template-header"><h4>' +
+        '<span class="subject-tag ' + info.tag + '">' + info.short + '</span> ' + info.name +
+      '</h4>' +
+      '<span style="font-size:0.8rem;color:#888">満点 ' + tpl.maxScore + '点</span>' +
+      '</div>';
+    // Subject-level total score + hensachi
+    html += '<div class="score-entry-grid" style="background:#f8f9fc;padding:4px 8px;border-radius:4px;margin-bottom:6px">' +
+      '<div><strong>科目合計</strong></div>' +
+      '<input type="number" class="inst-subj-student" data-subj="' + s + '" placeholder="生徒の点数" min="0" max="' + tpl.maxScore + '" value="' + ((inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : '') + '">' +
+      '<input type="number" class="inst-subj-hensachi" data-subj="' + s + '" placeholder="偏差値" min="20" max="80" step="0.1" value="' + ((inst.scores[s] && inst.scores[s].hensachi != null) ? inst.scores[s].hensachi : '') + '">' +
+      '</div>' +
+      '<div style="font-size:0.72rem;color:#888;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;padding:0 8px 4px">' +
+      '<div>単元・大問</div><div style="text-align:center">平均点</div><div style="text-align:center">生徒の点数</div>' +
+      '</div>';
+    (subjData.units || []).forEach(u => {
+      const uScore = (inst.scores[s] && inst.scores[s].units[u.name]) || { problems: {} };
+      html += '<div class="score-entry-grid" style="background:#fff;padding:4px 8px;border-radius:4px;border:1px solid #eee;margin-bottom:2px">' +
+        '<div><strong>' + escapeHtml(u.name) + '</strong>' + (u.maxScore ? ' <span style="color:#888;font-size:0.72rem">(配点' + u.maxScore + ')</span>' : '') + '</div>' +
+        '<input type="number" class="inst-unit-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="平均" min="0" value="' + (uScore.unitAvg != null ? uScore.unitAvg : '') + '">' +
+        '<input type="number" class="inst-unit-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" placeholder="生徒" min="0" value="' + (uScore.unitStudent != null ? uScore.unitStudent : '') + '">' +
+        '</div>';
+      (u.problems || []).forEach(p => {
+        const pScore = (uScore.problems || {})[p.name] || {};
+        html += '<div class="score-entry-grid" style="padding-left:18px">' +
+          '<div style="font-size:0.8rem;color:#666">└ ' + escapeHtml(p.name) + (p.maxScore ? ' <span style="color:#aaa">(' + p.maxScore + ')</span>' : '') + '</div>' +
+          '<input type="number" class="inst-prob-avg" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="平均" min="0" value="' + (pScore.avg != null ? pScore.avg : '') + '">' +
+          '<input type="number" class="inst-prob-student" data-subj="' + s + '" data-unit="' + escapeHtml(u.name) + '" data-prob="' + escapeHtml(p.name) + '" placeholder="生徒" min="0" value="' + (pScore.student != null ? pScore.student : '') + '">' +
+          '</div>';
+      });
+    });
+    html += '</div>';
+  });
+
+  editor.innerHTML = html;
+}
+
+function saveCurrentInstance() {
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl || !tpl.instances || tpl.instances.length === 0) { alert('「+ 新しい回」を押してから入力してください'); return; }
+  const inst = tpl.instances[currentInstanceIdx];
+  inst.date = document.getElementById('instDate').value || isoDate(new Date());
+
+  Object.keys(tpl.subjects).forEach(s => {
+    if (!inst.scores[s]) inst.scores[s] = { units: {} };
+    const totalInput = document.querySelector('.inst-subj-student[data-subj="' + s + '"]');
+    const hensachiInput = document.querySelector('.inst-subj-hensachi[data-subj="' + s + '"]');
+    inst.scores[s].total = totalInput && totalInput.value !== '' ? parseFloat(totalInput.value) : null;
+    inst.scores[s].hensachi = hensachiInput && hensachiInput.value !== '' ? parseFloat(hensachiInput.value) : null;
+
+    (tpl.subjects[s].units || []).forEach(u => {
+      if (!inst.scores[s].units[u.name]) inst.scores[s].units[u.name] = { problems: {} };
+      const avgEl = document.querySelector('.inst-unit-avg[data-subj="' + s + '"][data-unit="' + u.name + '"]');
+      const stuEl = document.querySelector('.inst-unit-student[data-subj="' + s + '"][data-unit="' + u.name + '"]');
+      inst.scores[s].units[u.name].unitAvg = avgEl && avgEl.value !== '' ? parseFloat(avgEl.value) : null;
+      inst.scores[s].units[u.name].unitStudent = stuEl && stuEl.value !== '' ? parseFloat(stuEl.value) : null;
+      (u.problems || []).forEach(p => {
+        if (!inst.scores[s].units[u.name].problems) inst.scores[s].units[u.name].problems = {};
+        if (!inst.scores[s].units[u.name].problems[p.name]) inst.scores[s].units[u.name].problems[p.name] = {};
+        const pa = document.querySelector('.inst-prob-avg[data-subj="' + s + '"][data-unit="' + u.name + '"][data-prob="' + p.name + '"]');
+        const ps = document.querySelector('.inst-prob-student[data-subj="' + s + '"][data-unit="' + u.name + '"][data-prob="' + p.name + '"]');
+        inst.scores[s].units[u.name].problems[p.name].avg = pa && pa.value !== '' ? parseFloat(pa.value) : null;
+        inst.scores[s].units[u.name].problems[p.name].student = ps && ps.value !== '' ? parseFloat(ps.value) : null;
+      });
+    });
+  });
+
+  saveTemplates(list);
+  alert('この回の結果を保存しました');
+  renderInstanceBar();
+  refreshAnalysisCharts();
+}
+
+function deleteInstance() {
+  if (!confirm('この回の結果を削除しますか？')) return;
+  const list = getTemplates();
+  const tpl = list.find(t => t.id === currentTemplateId);
+  if (!tpl) return;
+  tpl.instances.splice(currentInstanceIdx, 1);
+  currentInstanceIdx = Math.max(0, currentInstanceIdx - 1);
+  saveTemplates(list);
+  renderInstanceBar();
+  renderInstanceEditor();
+  refreshAnalysisCharts();
+}
+
+let radarChartInstance = null;
+let trendChartInstance = null;
+
+function refreshAnalysisCharts() {
+  const tpl = getCurrentTemplate();
+  if (!tpl || !tpl.instances || tpl.instances.length === 0) {
+    document.getElementById('analysisSection').classList.add('hidden');
+    document.getElementById('noDataMessage').classList.remove('hidden');
+    return;
+  }
+  document.getElementById('analysisSection').classList.remove('hidden');
+  document.getElementById('noDataMessage').classList.add('hidden');
+
+  const subjects = Object.keys(tpl.subjects);
+  const latest = tpl.instances[tpl.instances.length - 1];
+
+  // Subject score summary (latest)
+  const summary = document.getElementById('subjectScoreSummary');
+  summary.innerHTML = subjects.map(s => {
+    const info = SUBJ_INFO[s];
+    const d = latest.scores[s] || {};
+    return '<div class="subject-score-card" style="border-left:4px solid ' + info.color + '">' +
+      '<div class="subj-name" style="color:' + info.color + '">' + info.name + '</div>' +
+      '<div class="score-big">' + (d.total != null ? d.total : '-') + '<span style="font-size:0.8rem;color:#888"> / ' + tpl.maxScore + '</span></div>' +
+      '<div class="hensachi">偏差値 ' + (d.hensachi != null ? d.hensachi.toFixed(1) : '-') + '</div>' +
+      '</div>';
+  }).join('');
+
+  // Radar: latest hensachi vs 50
+  const labels = subjects.map(s => SUBJ_INFO[s].name);
+  const hensachiData = subjects.map(s => (latest.scores[s] && latest.scores[s].hensachi != null) ? latest.scores[s].hensachi : 0);
+
+  if (radarChartInstance) radarChartInstance.destroy();
+  radarChartInstance = new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels,
+      datasets: [
+        { label: '最新回の偏差値', data: hensachiData, backgroundColor: 'rgba(217,119,87,0.2)', borderColor: '#D97757', borderWidth: 2, pointBackgroundColor: '#D97757' },
+        { label: '基準50', data: labels.map(() => 50), borderColor: '#aaa', borderWidth: 1, borderDash: [5,5], pointRadius: 0, backgroundColor: 'rgba(0,0,0,0)' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: { r: { min: 20, max: 80, ticks: { stepSize: 10 } } },
+      plugins: { legend: { display: true, position: 'top' } }
+    }
+  });
+
+  // Trend chart: scores per test per subject (total points)
+  if (tpl.instances.length >= 1) {
+    const trendLabels = tpl.instances.map((inst, i) => '第' + (i+1) + '回');
+    const datasets = subjects.map(s => ({
+      label: SUBJ_INFO[s].name,
+      data: tpl.instances.map(inst => (inst.scores[s] && inst.scores[s].total != null) ? inst.scores[s].total : null),
+      borderColor: SUBJ_INFO[s].color,
+      backgroundColor: SUBJ_INFO[s].color + '33',
+      tension: 0.3,
+      spanGaps: true
+    }));
+    if (trendChartInstance) trendChartInstance.destroy();
+    trendChartInstance = new Chart(document.getElementById('trendChart'), {
+      type: 'line',
+      data: { labels: trendLabels, datasets },
+      options: { responsive: true, scales: { y: { beginAtZero: true, max: tpl.maxScore } }, plugins: { legend: { display: true, position: 'top' } } }
+    });
+  }
+
+  // Unit/problem analysis table
+  const unitHolder = document.getElementById('unitAnalysisHolder');
+  let html = '<table class="unit-detail-table"><thead><tr><th>科目・単元・大問</th><th>平均点</th><th>生徒の点数</th><th>差</th><th>評価</th></tr></thead><tbody>';
+  subjects.forEach(s => {
+    const info = SUBJ_INFO[s];
+    const subjData = tpl.subjects[s];
+    if (!subjData.units || subjData.units.length === 0) return;
+    html += '<tr class="unit-row-group"><td colspan="5">' + info.name + '</td></tr>';
+    subjData.units.forEach(u => {
+      const uScore = (latest.scores[s] && latest.scores[s].units[u.name]) || {};
+      const diff = (uScore.unitAvg != null && uScore.unitStudent != null) ? (uScore.unitStudent - uScore.unitAvg) : null;
+      const diffCls = diff == null ? '' : (diff > 0 ? 'diff-pos' : (diff < 0 ? 'diff-neg' : ''));
+      const diffTxt = diff == null ? '-' : (diff > 0 ? '+' + diff.toFixed(1) : diff.toFixed(1));
+      let verdict = '-';
+      if (diff != null) {
+        if (diff >= 3) verdict = '得意';
+        else if (diff <= -3) verdict = '要対策';
+        else verdict = '平均通り';
+      }
+      html += '<tr><td style="text-align:left;font-weight:700">' + escapeHtml(u.name) + '</td>' +
+        '<td>' + (uScore.unitAvg != null ? uScore.unitAvg : '-') + '</td>' +
+        '<td>' + (uScore.unitStudent != null ? uScore.unitStudent : '-') + '</td>' +
+        '<td class="' + diffCls + '">' + diffTxt + '</td>' +
+        '<td>' + verdict + '</td></tr>';
+      (u.problems || []).forEach(p => {
+        const pScore = (uScore.problems || {})[p.name] || {};
+        const pd = (pScore.avg != null && pScore.student != null) ? (pScore.student - pScore.avg) : null;
+        const pdCls = pd == null ? '' : (pd > 0 ? 'diff-pos' : (pd < 0 ? 'diff-neg' : ''));
+        const pdTxt = pd == null ? '-' : (pd > 0 ? '+' + pd.toFixed(1) : pd.toFixed(1));
+        html += '<tr><td style="text-align:left;padding-left:24px;color:#666">└ ' + escapeHtml(p.name) + '</td>' +
+          '<td>' + (pScore.avg != null ? pScore.avg : '-') + '</td>' +
+          '<td>' + (pScore.student != null ? pScore.student : '-') + '</td>' +
+          '<td class="' + pdCls + '">' + pdTxt + '</td>' +
+          '<td></td></tr>';
+      });
+    });
+  });
+  html += '</tbody></table>';
+  unitHolder.innerHTML = html;
+
+  // Advice
+  buildAdviceV2(tpl);
+}
+
+function buildAdviceV2(tpl) {
+  const ad = document.getElementById('adviceList');
+  const latest = tpl.instances[tpl.instances.length - 1];
+  const prev = tpl.instances.length >= 2 ? tpl.instances[tpl.instances.length - 2] : null;
+  const advices = [];
+
+  Object.keys(tpl.subjects).forEach(s => {
+    const info = SUBJ_INFO[s];
+    const d = latest.scores[s] || {};
+    const total = d.total, hensachi = d.hensachi;
+    if (total == null) return;
+    const ratio = total / tpl.maxScore;
+
+    if (hensachi != null && hensachi < 45) {
+      advices.push({ priority: 'high', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。まず教科書レベルの基礎を固め、単元別の穴を埋めましょう。' });
+    } else if (ratio < 0.5) {
+      advices.push({ priority: 'high', subject: info.name, score: total, text: '得点率' + Math.round(ratio*100) + '%。平均より下回った単元から復習を開始しましょう。' });
+    } else if (hensachi != null && hensachi >= 60) {
+      advices.push({ priority: 'low', subject: info.name, score: hensachi, text: '偏差値' + hensachi.toFixed(1) + '。応用問題に挑戦して伸ばしていきましょう。' });
+    }
+
+    if (prev && prev.scores[s] && prev.scores[s].hensachi != null && hensachi != null) {
+      const diff = hensachi - prev.scores[s].hensachi;
+      if (diff <= -3) advices.push({ priority: 'high', subject: info.name, score: null, text: '偏差値が前回比' + diff.toFixed(1) + '。弱点単元を特定して重点復習しましょう。' });
+      else if (diff >= 3) advices.push({ priority: 'low', subject: info.name, score: null, text: '偏差値が前回比+' + diff.toFixed(1) + '。努力が結果に繋がっています。' });
+    }
+
+    // Unit-level: flag any unit where student - avg <= -5
+    (tpl.subjects[s].units || []).forEach(u => {
+      const us = (latest.scores[s] && latest.scores[s].units[u.name]) || {};
+      if (us.unitAvg != null && us.unitStudent != null && (us.unitStudent - us.unitAvg) <= -5) {
+        advices.push({ priority: 'mid', subject: info.name + ' / ' + u.name, score: us.unitStudent, text: '平均より' + (us.unitAvg - us.unitStudent).toFixed(1) + '点低い単元。同単元の類題演習を優先。' });
+      }
+    });
+  });
+
+  if (advices.length === 0) {
+    advices.push({ priority: 'low', subject: '総合', score: null, text: 'バランスの取れた成績です。このペースを維持しましょう。' });
+  }
+  const order = { high: 0, mid: 1, low: 2 };
+  advices.sort((a, b) => order[a.priority] - order[b.priority]);
+  ad.innerHTML = advices.map(a =>
+    '<li class="priority-' + a.priority + '"><span class="advice-subj">' + escapeHtml(a.subject) + '</span>' +
+    (a.score != null ? ' <span class="advice-score">' + a.score + '</span>' : '') + '<br>' + escapeHtml(a.text) + '</li>'
+  ).join('');
+}
+
+// ==================== Util ====================
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ==================== Tab 4: Quiz (keep existing) ====================
+const QUIZ_BANK = {
+  gyosei: {
+    '行政手続法': [
+      { q: '申請に対する処分で、審査基準を定めることの法的性質は？', choices: ['努力義務','法的義務（定めるものとする）','任意','罰則付き義務'], answer: 1, explain: '審査基準は「定めるものとする」＝法的義務。原則公開も義務。', difficulty: 'standard' },
+      { q: '標準処理期間を定めることの性質は？', choices: ['法的義務','努力義務','禁止','不要'], answer: 1, explain: '標準処理期間は「定めるよう努める」＝努力義務。定めた場合は公にする義務。', difficulty: 'basic' },
+      { q: '許認可の取消しなど重い不利益処分で原則必要な手続は？', choices: ['弁明の機会の付与','聴聞','通知のみ','手続不要'], answer: 1, explain: '重大な不利益処分は聴聞。それ以外は弁明の機会の付与で足りる。', difficulty: 'standard' },
+      { q: '行政指導について正しいものは？', choices: ['相手方を強制できる','相手方の任意の協力により実現される','書面交付請求は認められない','所掌事務外でも可'], answer: 1, explain: '行政指導は任意の協力が原則。従わない旨を示せば継続して妨げてはならない。', difficulty: 'basic' },
+    ],
+    '行政事件訴訟法': [
+      { q: '処分の取消しの訴えの出訴期間の原則は？', choices: ['処分を知った日から6か月','1年','3か月','60日'], answer: 0, explain: '処分があったことを知った日から6か月（主観的期間）。', difficulty: 'standard' },
+      { q: '取消訴訟の被告は原則として？', choices: ['処分庁','処分庁が所属する国・公共団体','担当大臣','裁判所'], answer: 1, explain: '被告適格は処分庁の所属する行政主体（国又は公共団体）。', difficulty: 'standard' },
+      { q: '次のうち抗告訴訟の対象となる「処分」に当たらないものは？', choices: ['営業許可の取消し','行政指導','課税処分','許可申請の拒否'], answer: 1, explain: '行政指導は法的効果がなく、原則「処分」に当たらない。', difficulty: 'basic' },
+    ],
+    '行政不服審査法': [
+      { q: '審査請求ができる原則的な期間は（処分を知った日の翌日から）？', choices: ['3か月','6か月','1年','60日'], answer: 0, explain: '審査請求は処分があったことを知った日の翌日から3か月。', difficulty: 'standard' },
+      { q: '審理手続を主宰する者は？', choices: ['処分庁の長','審理員','検察官','裁判官'], answer: 1, explain: '原則として審理員が審理し、行政不服審査会等への諮問を経る。', difficulty: 'standard' },
+    ]
+  },
+  minpo: {
+    '総則': [
+      { q: '未成年者が法定代理人の同意なくした契約の効力は？', choices: ['無効','取り消すことができる','有効で取消不可','不成立'], answer: 1, explain: '原則として取り消すことができる（例外あり）。', difficulty: 'basic' },
+      { q: '制限行為能力者が「行為能力者であると信じさせるため詐術」を用いた場合は？', choices: ['取消しできる','取消しできない','常に無効','相手が善意なら取消可'], answer: 1, explain: '詐術を用いたときは取り消すことができない（21条）。', difficulty: 'standard' },
+      { q: '公序良俗に反する法律行為は？', choices: ['取消し可能','無効','有効','追認で有効'], answer: 1, explain: '公序良俗違反は無効（90条）。', difficulty: 'basic' },
+    ],
+    '物権': [
+      { q: '不動産の物権変動を第三者に対抗するために必要なのは？', choices: ['引渡し','登記','占有','意思表示'], answer: 1, explain: '不動産は登記が対抗要件（177条）。', difficulty: 'basic' },
+      { q: '動産の即時取得が成立するために必要なのは？', choices: ['登記','平穏・公然・善意・無過失の占有取得','10年の占有','確定日付'], answer: 1, explain: '即時取得は善意無過失等での占有取得が要件（192条）。', difficulty: 'standard' },
+      { q: '抵当権の性質として誤っているものは？', choices: ['付従性','随伴性','不可分性','目的物の占有を債権者に移す'], answer: 3, explain: '抵当権は非占有担保。占有は設定者に残る。', difficulty: 'standard' },
+    ]
+  },
+  kenpo: {
+    '人権': [
+      { q: '「法の下の平等」を定めるのは憲法何条？', choices: ['13条','14条','21条','25条'], answer: 1, explain: '14条が法の下の平等。', difficulty: 'basic' },
+      { q: '表現の自由を保障するのは憲法何条？', choices: ['19条','21条','22条','23条'], answer: 1, explain: '21条（集会・結社・表現の自由）。', difficulty: 'basic' },
+      { q: '生存権（健康で文化的な最低限度の生活）を定めるのは？', choices: ['25条','26条','27条','29条'], answer: 0, explain: '25条が生存権。', difficulty: 'basic' },
+    ],
+    '統治': [
+      { q: '内閣総理大臣を指名するのは？', choices: ['天皇','国会','最高裁判所','国民投票'], answer: 1, explain: '国会が指名し、天皇が任命する。', difficulty: 'basic' },
+      { q: '衆議院で可決し参議院で異なる議決をした法律案を、衆議院が再可決するのに必要な多数は？', choices: ['出席議員の過半数','出席議員の3分の2以上','総議員の過半数','全員一致'], answer: 1, explain: '出席議員の3分の2以上の多数で再可決（59条2項）。', difficulty: 'standard' },
+    ]
+  },
+  shoho: {
+    '会社法': [
+      { q: '株式会社が必ず置かなければならない機関は？', choices: ['取締役会','監査役','株主総会と取締役','会計監査人'], answer: 2, explain: 'すべての株式会社に株主総会と取締役は必須。', difficulty: 'standard' },
+      { q: '株主の責任は？', choices: ['無限責任','出資額を限度とする有限責任','連帯責任','無責任'], answer: 1, explain: '株主は引き受けた株式の引受価額を限度とする間接有限責任。', difficulty: 'basic' },
+    ]
+  },
+  kiso: {
+    '政治・経済・社会': [
+      { q: '日本の国会の制度は？', choices: ['一院制','二院制','三院制','四院制'], answer: 1, explain: '衆議院と参議院の二院制。', difficulty: 'basic' },
+      { q: '行政書士が業として作成できないものは？', choices: ['官公署に提出する書類','権利義務に関する書類','事実証明に関する書類','訴訟の訴状（訴訟代理）'], answer: 3, explain: '訴訟代理・訴状作成は弁護士の職務。行政書士の業務範囲外。', difficulty: 'standard' },
+    ],
+    '情報通信・個人情報保護': [
+      { q: '個人情報取扱事業者が利用目的を変更できる範囲は？', choices: ['自由に','変更前と関連性を有すると合理的に認められる範囲','一切不可','本人同意なしに全面的に'], answer: 1, explain: '関連性を有すると合理的に認められる範囲を超える変更には本人同意が必要。', difficulty: 'standard' },
+      { q: '個人データを第三者に提供する際、原則として必要なのは？', choices: ['本人の同意','届出','公表のみ','不要'], answer: 0, explain: '第三者提供は原則あらかじめ本人の同意が必要（オプトアウト等の例外あり）。', difficulty: 'basic' },
+    ]
+  }
+};
+
+function updateTopicOptions() {
+  const subject = document.getElementById('quizSubject').value;
+  const topicSelect = document.getElementById('quizTopic');
+  const topics = Object.keys(QUIZ_BANK[subject] || {});
+  topicSelect.innerHTML = '<option value="all">全分野</option>' + topics.map(t => '<option value="' + t + '">' + t + '</option>').join('');
+}
+
+function generateQuiz() {
+  const subject = document.getElementById('quizSubject').value;
+  const topic = document.getElementById('quizTopic').value;
+  const difficulty = document.getElementById('quizDifficulty').value;
+  const bank = QUIZ_BANK[subject] || {};
+  let pool = [];
+  if (topic === 'all') { Object.values(bank).forEach(qs => pool = pool.concat(qs)); }
+  else { pool = bank[topic] || []; }
+  const diffOrder = ['basic','standard','advanced'];
+  const diffIdx = diffOrder.indexOf(difficulty);
+  let filtered = pool.filter(q => diffOrder.indexOf(q.difficulty) <= diffIdx + 1 && diffOrder.indexOf(q.difficulty) >= diffIdx - 1);
+  if (filtered.length < 3) filtered = pool;
+  const shuffled = filtered.sort(() => Math.random() - 0.5).slice(0, 5);
+  const area = document.getElementById('quizArea');
+  const scoreEl = document.getElementById('quizScore');
+  scoreEl.style.display = 'none';
+  if (shuffled.length === 0) {
+    area.innerHTML = '<div class="empty-state">この条件の問題はまだありません</div>';
+    document.getElementById('quizButtons').style.display = 'none';
+    return;
+  }
+  window._quizData = shuffled;
+  area.innerHTML = shuffled.map((q, i) => {
+    const choiceHtml = q.choices.map((c, ci) =>
+      '<label><input type="radio" name="quiz_' + i + '" value="' + ci + '">' + ['ア','イ','ウ','エ'][ci] + '. ' + c + '</label>'
+    ).join('');
+    return '<div class="quiz-item" id="quiz_item_' + i + '">' +
+      '<div class="result-icon"></div>' +
+      '<div class="q-number">問' + (i+1) + ' <span class="tag tag-' + (q.difficulty==='basic'?'green':q.difficulty==='standard'?'blue':'orange') + '">' + ({basic:'基本',standard:'標準',advanced:'応用'}[q.difficulty]) + '</span></div>' +
+      '<div class="q-text">' + q.q + '</div>' +
+      '<div class="choices">' + choiceHtml + '</div>' +
+      '<div class="explanation">' + q.explain + '</div>' +
+    '</div>';
+  }).join('');
+  document.getElementById('quizButtons').style.display = 'flex';
+  document.getElementById('checkBtn').style.display = 'inline-block';
+  document.getElementById('retryBtn').style.display = 'none';
+}
+
+function checkQuiz() {
+  const data = window._quizData || [];
+  let score = 0;
+  data.forEach((q, i) => {
+    const item = document.getElementById('quiz_item_' + i);
+    const selected = document.querySelector('input[name="quiz_' + i + '"]:checked');
+    const icon = item.querySelector('.result-icon');
+    item.classList.remove('correct','incorrect');
+    if (selected && parseInt(selected.value) === q.answer) {
+      item.classList.add('correct');
+      icon.textContent = 'OK - 正解!';
+      score++;
+    } else {
+      item.classList.add('incorrect');
+      icon.textContent = 'NG - 不正解（正解: ' + ['ア','イ','ウ','エ'][q.answer] + '）';
+    }
+  });
+  const scoreEl = document.getElementById('quizScore');
+  scoreEl.style.display = 'block';
+  scoreEl.textContent = data.length + '問中 ' + score + '問正解!';
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('retryBtn').style.display = 'inline-block';
+}
+
+// ==================== Initialization ====================
+function init() {
+  const state = loadState();
+
+  // Default dates for planner
+  const today = new Date();
+  const todayStr = isoDate(today);
+  const oneYearLater = new Date(today.getTime() + 365 * 86400000);
+  document.getElementById('planStartDate').value = todayStr;
+  document.getElementById('planEndDate').value = isoDate(oneYearLater);
+
+  if (state.plan) {
+    const p = state.plan;
+    document.getElementById('studentName').value = p.name || '';
+    document.getElementById('studentGrade').value = p.grade || 'intermediate';
+    document.getElementById('planStartDate').value = p.startDate || todayStr;
+    document.getElementById('planEndDate').value = p.endDate || isoDate(oneYearLater);
+    document.getElementById('targetSchool').value = p.school || '';
+    if (p.weekdayHours) {
+      for (let d = 0; d < 7; d++) {
+        const el = document.getElementById('wh_' + d);
+        if (el && p.weekdayHours[d] != null) el.value = p.weekdayHours[d];
+      }
+    }
+  }
+
+  buildSubjectCards();
+  if (state.plan) renderPlan(state.plan);
+
+  // 法律教材の初期描画
+  renderIshi();
+  renderGyoseiTree();
+  renderSeigen();
+
+  updateTopicOptions();
+  document.getElementById('quizSubject').addEventListener('change', updateTopicOptions);
+  generateQuiz();
+}
+
+init();
+</script>
+
+</body>
+</html>
